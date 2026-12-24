@@ -2,7 +2,7 @@
 <html lang="fr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Dernière cabine</title>
-<meta name="claude:search" content="Jeu de société numérique original en français : 3 à 6 naufragés d'un refuge de montagne réparent un téléphérique avant l'avalanche, mais il n'y a pas forcément de place pour tous. Survie semi-coopérative avec dés, pêche, dons secrets, votes et objectifs cachés, contre des bots, en passant l'écran, ou en ligne avec un téléphone par joueur et un code de partie. Plateau de montagne en 3D qu'on peut tourner, pions et décors en découpes 2D, tons prune, corail et rouge.">
+<meta name="claude:search" content="Jeu de société numérique original en français, avec cartes à jouer : 3 à 6 naufragés d'un refuge de montagne réparent un téléphérique avant l'avalanche, mais il n'y a pas forcément de place pour tous. Survie semi-coopérative avec dés, pêche, dons secrets, votes et objectifs cachés, contre des bots, en passant l'écran, ou en ligne avec un téléphone par joueur et un code de partie. Plateau de montagne en 3D qu'on peut tourner, pions et décors en découpes 2D, tons prune, corail et rouge.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Karla:wght@400;600;800&display=swap">
 <style>
 :root{color-scheme:light;--bg:#35193b;--deep:#26102c;--paper:#fff3e6;--ink:#2d1433;--soft:#725a72;--red:#d42c25;--ice:#a8dfe0;--line:#e3cdbd;--coral:#f4977a}
@@ -75,7 +75,7 @@ main{max-width:1240px;margin:auto;padding:14px 16px 40px;display:grid;gap:14px;g
 <g id="cab"><path d="M233 252 233 270" stroke="#2d1433" stroke-width="5"/><rect x="190" y="268" width="88" height="56" rx="12" fill="#d42c25"/><path d="M190 304h88v8a12 12 0 0 1-12 12h-64a12 12 0 0 1-12-12Z" fill="#9c1a22"/><rect x="198" y="276" width="72" height="25" rx="5" fill="#fff0c9"/><g id="seats"></g></g>
 <g><path d="M52 268h112v78H52Z" fill="#8c3f3d"/><path d="M128 268h36v78h-36Z" fill="#6a2c3a"/><path d="M132 212h16v36h-16Z" fill="#4a2750"/><path d="M36 274 108 214 180 274Z" fill="#fff3e6"/><path d="M108 214 180 274h-20L108 230Z" fill="#e9c9cf"/><rect x="68" y="288" width="26" height="24" fill="#ffd77f"/><path d="M81 288v24M68 300h26" stroke="#6a2c3a" stroke-width="3"/><rect x="104" y="298" width="22" height="48" fill="#4a2030"/></g>
 <g id="smoke" fill="#fff3e6" opacity=".8"></g><g id="snow" fill="#fff"></g>
-</svg><canvas id="gl" role="img" aria-label="Plateau de jeu en 3D : le refuge au centre, la forêt, le lac gelé, l’atelier, le grenier et le téléphérique"></canvas><div id="tags"><button data-z="forest" data-a="forest" hidden>Forêt</button><button data-z="lake" data-a="lake" hidden>Lac gelé</button><button data-z="work" data-a="work" hidden>Atelier</button><button data-z="attic" data-a="attic" hidden>Grenier</button><button data-z="home" data-a="rest" hidden>Repos</button></div><div id="wx"></div></div>
+</svg><canvas id="gl" role="img" aria-label="Plateau de jeu en 3D : le refuge au centre, la forêt, le lac gelé, l’atelier, le grenier et le téléphérique"></canvas><div id="tags"><button data-z="forest" data-a="forest" hidden>Forêt</button><button data-z="lake" data-a="lake" hidden>Lac gelé</button><button data-z="work" data-a="work" hidden>Atelier</button><button data-z="attic" data-a="attic" hidden>Grenier</button><button data-z="home" data-a="rest" hidden>Repos</button></div><div id="cardfx" aria-hidden="true"></div><div id="wx"></div></div>
 <div id="stats"></div>
 <style>
 @media(max-width:859px){.d3~main{padding-top:8px;gap:8px}#crew .pl svg{width:38px;height:38px}#crew .pl{padding:4px 2px}}
@@ -103,6 +103,20 @@ main{max-width:1240px;margin:auto;padding:14px 16px 40px;display:grid;gap:14px;g
 label{display:block;font-weight:800;margin:10px 0 4px}input{font:16px Karla,system-ui,sans-serif;width:100%;min-height:48px;padding:8px 12px;border:2px solid var(--ink);border-radius:10px;background:#fff;color:var(--ink)}input:focus-visible{outline:3px solid #2a8f96}
 .code{font:400 40px/1.1 "Bowlby One",Impact,sans-serif;letter-spacing:.08em;color:var(--red);margin:6px 0}#qr svg{width:170px;height:170px;display:block;margin:8px 0}
 .res{list-style:none;padding:0;margin:0 0 10px}.res li{padding:6px 0;border-bottom:1px solid var(--line)}
+#panel{overflow:hidden}
+.hand{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding:0 16px;margin:0 -16px;padding:6px 16px 12px}
+.big{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin:4px 0 12px}
+.cd{flex:none;width:142px;min-height:206px;padding:7px;border-radius:13px;background:#fffaf4;color:var(--ink);border:3px solid var(--c);box-shadow:0 4px 0 #2d143333;display:flex;flex-direction:column;text-align:left;scroll-snap-align:start;font-weight:400;transition:transform .15s}
+button.cd:active{transform:translateY(-6px) rotate(-1.5deg)}
+.cd svg{width:100%;height:84px;border-radius:7px;display:block;flex:none}
+.cd b{font:400 14px/1.12 "Bowlby One",Impact,sans-serif;margin:7px 2px 4px}.cd span{font-size:13px;line-height:1.28;margin:0 2px;flex:1}
+.cd i{font-style:normal;font-weight:800;font-size:13px;color:#fff;background:var(--c);border-radius:6px;padding:2px 8px;margin-top:6px;align-self:flex-start}
+.big .cd{width:176px;min-height:244px}.big .cd svg{height:106px}.big .cd b{font-size:16px}.big .cd span{font-size:15px}
+#cardfx{position:absolute;inset:0;z-index:4;pointer-events:none;display:grid;place-items:center;perspective:900px;overflow:hidden}
+#scene #cardfx .cd svg{height:84px}
+.fly{position:relative;transform-style:preserve-3d;animation:fly 2.4s cubic-bezier(.2,.8,.3,1) both}.fly .cd{backface-visibility:hidden;box-shadow:0 14px 30px #1d123699}
+.fly .back{position:absolute;inset:0;border-radius:13px;backface-visibility:hidden;transform:rotateY(180deg);background:repeating-linear-gradient(45deg,#d42c25 0 12px,#b3211f 12px 24px);border:6px solid #fff3e6}
+@keyframes fly{0%{transform:translateY(170px) rotateY(-180deg) scale(.4);opacity:0}25%{transform:translateY(0) rotateY(0) scale(1.05);opacity:1}82%{transform:none;opacity:1}100%{transform:translateY(-70px) scale(.8);opacity:0}}
 #log{background:var(--deep);border-radius:16px;padding:12px 16px}
 #log h3{font-size:16px;margin-bottom:6px}
 #lines{max-height:250px;overflow:auto;font-size:15px}#lines p{margin:0;padding:5px 0;border-bottom:1px solid #4a2750}#lines p.day{color:var(--coral);font-weight:800}
@@ -115,10 +129,10 @@ dialog{border:0;border-radius:16px;background:var(--paper);color:var(--ink);max-
 <dialog id="rules"><h2>Règles</h2>
 <p>Une coulée a coupé le refuge du monde. Avant la grande avalanche du soir du jour 8, il faut réparer le téléphérique et partir. Être à bord, c'est gagner. Rien n'oblige à embarquer tout le monde.</p>
 <h3>Le matin</h3><p>La météo du jour tombe. Puis chacun fait une action :</p>
-<p><b>Forêt</b> : lance 3 dés autant de fois que tu veux et cumule les bûches. À 3 vents (2 par blizzard), tu perds la récolte et prends une gelure.<br><b>Lac</b> : perce jusqu'à 4 trous. Une fissure fait perdre la pêche et donne une gelure. Les trous restent ouverts toute la journée.<br><b>Atelier</b> : avance le câble ou installe un siège. Une bûche dépensée donne un cran de plus.<br><b>Grenier</b> : pioche un objet, à jouer pendant ton tour.<br><b>Repos</b> : soigne une gelure.</p>
+<p><b>Forêt</b> : lance 3 dés autant de fois que tu veux et cumule les bûches. À 3 vents (2 par blizzard), tu perds la récolte et prends une gelure.<br><b>Lac</b> : perce jusqu'à 4 trous. Une fissure fait perdre la pêche et donne une gelure. Les trous restent ouverts toute la journée.<br><b>Atelier</b> : avance le câble ou installe un siège. Une bûche dépensée donne un cran de plus.<br><b>Grenier</b> : pioche une carte.<br><b>Repos</b> : soigne une gelure.</p>
 <h3>Le soir</h3><p>Ce que tu récoltes est à toi. Chacun glisse en secret bûches et vivres dans la caisse commune : seul le total est révélé. Il faut un vivre par personne et assez de bûches pour le poêle. S'il en manque, l'équipe vote : les plus visés prennent une gelure (une victime par tranche de 2 ressources manquantes). À 3 gelures, on est éliminé.</p>
 <h3>Le départ</h3><p>Quand le câble est complet et qu'il y a au moins un siège, le groupe vote chaque soir pour partir, à la majorité stricte. S'il manque des sièges, un dernier vote décide qui reste. Le soir du jour 8, le départ est forcé. Sans câble, tout le monde perd.</p>
-<h3>Le plateau</h3><p>Glisse le doigt de côté pour le tourner. À ton tour, touche un lieu sur le plateau ou un bouton. Sur le lac, tu peux toucher les dalles. Les pions restent là où chacun a agi, les anneaux du bord comptent les jours.</p><h3>Les secrets</h3><p>Chaque joueur a un objectif caché. Embarquer et le réussir donne une victoire éclatante.</p>
+<h3>Les cartes</h3><p>Chacun commence avec 2 cartes secrètes. À ton tour, avant ton action, tu peux en jouer autant que tu veux, ou en donner à quelqu’un.<br><b>Entraide</b> : aide le groupe ou toi-même.<br><b>Coup bas</b> : vole, espionne, prive de voix ou sabote. Le Grain de sable agit la nuit, sans dire qui l’a joué.<br><b>Réaction</b> : la Couverture et le Retour de bâton te sont proposés au bon moment. Le Billet compte tout seul au départ.<br><b>Bricole</b> : inutile seule, il faut trouver la paire.</p><h3>Le plateau</h3><p>Glisse le doigt de côté pour le tourner. À ton tour, touche un lieu sur le plateau ou un bouton. Sur le lac, tu peux toucher les dalles. Les pions restent là où chacun a agi, les anneaux du bord comptent les jours.</p><h3>Les secrets</h3><p>Chaque joueur a un objectif caché. Embarquer et le réussir donne une victoire éclatante.</p>
 <h3>Un téléphone par joueur</h3><p>Une personne crée la partie, les autres la rejoignent avec le code. Dons et votes se font en même temps, chacun sur son écran. La page de l’hôte doit rester ouverte et allumée. Si quelqu’un part, un bot peut prendre sa place, et on peut entrer en cours de partie à la place d’un bot.</p><div class="row"><button class="go" id="closer">Compris</button></div></dialog>
 <script>
 {
@@ -129,45 +143,60 @@ const CH=[
 {n:'Gus',job:'cuisinier',pow:'+1 vivre à chaque pêche réussie',skin:'#f5cdb0',coat:'#fff3e6',hair:'#b5502c',hat:2},
 {n:'Maud',job:'mécanicienne',pow:"À l'atelier, le cran bonus est gratuit une fois sur deux",skin:'#8a5238',coat:'#e58a2e',hair:'#2d1433',hat:3},
 {n:'Théodore',job:'notaire',pow:'Épargné en cas d’égalité dans un vote',skin:'#f3c9ad',coat:'#4a2750',hair:'#6b4a3a',hat:4},
-{n:'Solveig',job:'géologue',pow:'Au grenier, pioche 2 objets',skin:'#f7d6bd',coat:'#7d9c4a',hair:'#e8b04f',hat:5}];
+{n:'Solveig',job:'géologue',pow:'Au grenier, pioche 2 cartes',skin:'#f7d6bd',coat:'#7d9c4a',hair:'#e8b04f',hat:5}];
 const WX=[
 {n:'Éclaircie',t:'Le poêle demande 1 bûche de moins.',l:-1},
 {n:'Neige fine',t:'Rien de spécial, profitez-en.',l:0},
 {n:'Blizzard',t:'Forêt : 2 vents suffisent. Poêle : +1 bûche.',l:1,bz:1},
 {n:'Grand froid',t:'Poêle : +2 bûches. Lac : une fissure de moins.',l:2,c:-1},
 {n:'Redoux',t:'Poêle : -1 bûche. Lac : une fissure de plus.',l:-1,c:1},
-{n:'Brouillard',t:'Au grenier, on pioche 1 objet de plus.',l:0,fog:1}];
+{n:'Brouillard',t:'Au grenier, on pioche 1 carte de plus.',l:0,fog:1}];
+const TY={aide:['Entraide','#2b7680'],bas:['Coup bas','#d42c25'],reac:['Réaction','#6b3f86'],bric:['Bricole','#a8643f']};
 const IT={
-thermos:{n:'Thermos',t:'Soigne 1 de tes gelures',q:3},
-fagot:{n:'Fagot sec',t:'+3 bûches pour toi',q:3},
-conserve:{n:'Conserves',t:'+3 vivres pour toi',q:3},
-boulons:{n:'Boîte de boulons',t:'+1 cran de câble',q:3},
-planches:{n:'Banc pliant',t:'+1 siège',q:3},
-jumelles:{n:'Jumelles',t:'Regarde le sac et le secret de quelqu’un',q:2,tg:1},
-main:{n:'Main leste',t:'Vole jusqu’à 2 ressources à quelqu’un',q:3,tg:1},
-porte:{n:'Porte-voix',t:'Ton prochain vote compte double',q:3},
-alibi:{n:'Alibi en béton',t:'On ne peut pas te désigner au prochain vote',q:3},
-billet:{n:'Billet première classe',t:'Garde-le : place garantie au départ',q:1,pas:1}};
+thermos:{n:'Thermos',t:'Soigne 1 de tes gelures.',q:3,y:'aide'},
+fagot:{n:'Fagot sec',t:'+3 bûches pour toi.',q:3,y:'aide'},
+conserve:{n:'Conserves',t:'+3 vivres pour toi.',q:3,y:'aide'},
+fondue:{n:'Fondue générale',t:'+1 vivre pour chaque survivant, et 1 de plus pour toi.',q:2,y:'aide'},
+boulons:{n:'Boîte de boulons',t:'+1 cran de câble.',q:3,y:'aide'},
+planches:{n:'Banc pliant',t:'+1 siège.',q:3,y:'aide'},
+skis:{n:'Skis de rando',t:'Fais une action de plus ce tour-ci.',q:2,y:'aide'},
+sonde:{n:'Sonde à glace',t:'Révèle une fissure du lac sans danger.',q:2,y:'aide'},
+radio:{n:'Vieille radio',t:'Écoute en secret la météo des 2 prochains jours.',q:2,y:'aide'},
+jumelles:{n:'Jumelles',t:'Regarde le sac et le secret de quelqu’un.',q:2,tg:1,y:'bas'},
+main:{n:'Main leste',t:'Vole jusqu’à 2 ressources à quelqu’un.',q:3,tg:1,y:'bas'},
+marmotte:{n:'Marmotte dressée',t:'Elle chipe une carte au hasard à quelqu’un.',q:2,tg:1,y:'bas'},
+boule:{n:'Boule de neige',t:'La cible est privée de voix au prochain vote contre quelqu’un.',q:2,tg:1,y:'bas'},
+sabot:{n:'Grain de sable',t:'Cette nuit, le câble perd 2 crans. Personne ne saura que c’est toi.',q:2,y:'bas'},
+porte:{n:'Porte-voix',t:'Ton prochain vote contre quelqu’un compte double.',q:2,y:'bas'},
+alibi:{n:'Alibi en béton',t:'On ne peut pas te désigner au prochain vote.',q:2,y:'reac'},
+couv:{n:'Couverture de survie',t:'Au moment de prendre une gelure, annule-la.',q:3,pas:1,y:'reac'},
+baton:{n:'Retour de bâton',t:'Si un vote de nuit te désigne, renvoie la sanction à quelqu’un qui a voté contre toi.',q:2,pas:1,y:'reac'},
+billet:{n:'Billet première classe',t:'Garde-le : ta place est garantie au départ.',q:1,pas:1,y:'reac'},
+sock:{n:'Chaussette orpheline',t:'Seule, elle ne sert à rien. La paire soigne 2 gelures.',q:4,y:'bric'}};
 const DAYS=8,rnd=n=>Math.floor(Math.random()*n),R=Math.random,pick=a=>a[rnd(a.length)],
 sum=(a,f)=>a.reduce((s,x)=>s+f(x),0),shuf=a=>{for(let i=a.length;i>1;){const j=rnd(i--);[a[i],a[j]]=[a[j],a[i]]}return a};
 const nm=p=>CH[p.c].n,pl=(n,w)=>n+' '+w+(n>1?'s':'');
 let S=null;
 function newGame(seats){ // seats: [{c,human}]
  const n=seats.length;
- S={day:0,n,need:n==3?10:3*n+3,cable:0,seats:0,potF:2,potL:1,first:rnd(n),log:[],wx:0,lake:[],over:null,
+ S={day:0,n,need:n==3?12:4*n+3,cable:0,seats:0,potF:2,potL:1,first:rnd(n),log:[],wx:0,lake:[],over:null,
  deck:shuf(Object.keys(IT).flatMap(k=>Array(IT[k].q).fill(k))),
  wlist:[1,...shuf([0,2,3,4,5,1]),2],
  P:seats.map((s,i)=>({i,c:s.c,human:s.human,uid:s.uid||null,nick:s.nick||'',food:1,log:1,frost:0,items:[],alive:true,gen:.35+R()*.6,sus:Array(n).fill(0),skill:false}))};
  const sec=shuf(['rancune','heros','ecureuil','presse','collec','intact']);
- S.P.forEach((p,i)=>{p.sec=sec[i];if(p.sec=='rancune'){p.tgt=pick(S.P.filter(q=>q!=p)).i;p.sus[p.tgt]=2}});
+ S.P.forEach((p,i)=>{p.sec=sec[i];if(p.sec=='rancune'){p.tgt=pick(S.P.filter(q=>q!=p)).i;p.sus[p.tgt]=2}
+  p.items=[S.deck.pop(),S.deck.pop()]});
 }
-const secT=p=>({rancune:p.sec=='rancune'?`Rancune : ${nm(S.P[p.tgt])} ne doit pas embarquer`:'',heros:'Héros : personne ne reste derrière',ecureuil:'Écureuil : garder au moins 4 ressources au départ',presse:'Pressé : partir au plus tard le jour 6',collec:'Collectionneur : garder 2 objets au départ',intact:'Intact : partir sans aucune gelure'})[p.sec];
-const secOK=(p,ab)=>({rancune:()=>!ab.includes(S.P[p.tgt]),heros:()=>ab.length==S.n,ecureuil:()=>p.food+p.log>=4,presse:()=>S.day<=6,collec:()=>p.items.length>=2,intact:()=>!p.frost})[p.sec]();
+const secT=p=>({rancune:p.sec=='rancune'?`Rancune : ${nm(S.P[p.tgt])} ne doit pas embarquer`:'',heros:'Héros : personne ne reste derrière',ecureuil:'Écureuil : garder au moins 4 ressources au départ',presse:'Pressé : partir au plus tard le jour 6',collec:'Collectionneur : garder 3 cartes au départ',intact:'Intact : partir sans aucune gelure'})[p.sec];
+const secOK=(p,ab)=>({rancune:()=>!ab.includes(S.P[p.tgt]),heros:()=>ab.length==S.n,ecureuil:()=>p.food+p.log>=4,presse:()=>S.day<=6,collec:()=>p.items.length>=3,intact:()=>!p.frost})[p.sec]();
 const gather=async(l,f)=>{if(S.net)return Promise.all(l.map(f));const o=[];for(const p of l)o.push(await f(p));return o};
 const live=()=>S.P.filter(p=>p.alive),needL=()=>Math.max(1,Math.ceil(live().length/2)+WX[S.wx].l),ready=()=>S.cable>=S.need;
 let UI=null; // {say,ask,show}
 const say=(t,p,k)=>{S.log.unshift({t,k});if(S.log.length>120)S.log.pop();return UI.say(t,p)};
+const spend=(p,k)=>{p.items.splice(p.items.indexOf(k),1);S.deck.unshift(k)};
+const flash=(k,p)=>{S.play={n:(S.play?.n||0)+1,k,i:p?p.i:-1}};
 async function frost(p,why){
+ if(p.items.includes('couv')&&(!p.human||await UI.ask(p,'react',{k:'couv',why:'Tu vas prendre une gelure ('+why+'). Tu en as '+p.frost+' sur 3.'})=='yes')&&p.items.includes('couv')){spend(p,'couv');flash('couv',p);return say(`${nm(p)} déplie une couverture de survie : pas de gelure.`,p)}
  p.frost++;await say(`${nm(p)} prend une gelure${why?' ('+why+')':''}.`,p);
  if(p.frost>=3){p.alive=false;S.potF+=p.food;S.potL+=p.log;p.food=p.log=0;S.deck.push(...p.items);p.items=[];shuf(S.deck);await say(`${nm(p)} est hors jeu. Ses provisions vont à la réserve.`,p)}
 }
@@ -216,27 +245,42 @@ async function attic(p){
  p.at='attic';
  let k=1+(p.c==5?1:0)+(WX[S.wx].fog?1:0),got=[];while(k--&&S.deck.length){const x=S.deck.pop();p.items.push(x);got.push(x)}
  if(p.human&&got.length)await UI.ask(p,'got',{got});
- await say(`${nm(p)} fouille le grenier (${pl(got.length,'objet')}).`,p);
+ await say(`${nm(p)} fouille le grenier (${pl(got.length,'carte')}).`,p);
 }
+const canPlay=(p,k)=>!IT[k].pas&&(k!='sock'||p.items.filter(x=>x=='sock').length>1)&&(!IT[k].tg||live().length>1)&&(k!='sonde'||S.lake.some(t=>!t.o&&t.v=='x')||S.crk>0);
 async function useItem(p,k,t){
- p.items.splice(p.items.indexOf(k),1);S.deck.unshift(k);
+ spend(p,k);
+ if(k=='sabot'){S.sab=(S.sab||0)+2;if(p.human)await UI.ask(p,'info',{h:'Grain de sable',m:'C’est glissé dans l’engrenage. Le câble perdra 2 crans cette nuit, et personne ne saura qui.'});return}
+ flash(k,p);let x='';
  if(k=='thermos')p.frost=Math.max(0,p.frost-1);
+ if(k=='sock'){spend(p,'sock');p.frost=Math.max(0,p.frost-2);x=' La paire est réunie !'}
  if(k=='fagot')p.log+=3;if(k=='conserve')p.food+=3;
+ if(k=='fondue'){live().forEach(q=>q.food++);p.food++;live().forEach(q=>{if(q!=p)q.sus[p.i]-=.6});x=' Tout le monde se régale.'}
  if(k=='boulons')S.cable=Math.min(S.need,S.cable+1);if(k=='planches')S.seats=Math.min(S.n,S.seats+1);
- if(k=='porte')p.dbl=true;if(k=='alibi')p.lock=true;
+ if(k=='skis')p.again=true;
+ if(k=='sonde'){const c=S.lake.find(t=>!t.o&&t.v=='x');if(c)c.o=1;x=' Une fissure est repérée.'}
+ if(k=='porte')p.dbl=true;if(k=='alibi')p.lock=true;if(k=='boule')t.mute=true;
+ if(k=='marmotte'){t.sus[p.i]+=1.5;if(t.items.length){const c=pick(t.items);t.items.splice(t.items.indexOf(c),1);p.items.push(c);await say(`La marmotte de ${nm(p)} chipe une carte à ${nm(t)}.`,p);if(p.human)await UI.ask(p,'got',{got:[c]});return}x=' Son sac est vide.'}
  if(k=='main'){let g=0;for(;g<2&&t.food+t.log;g++){const f=t.food>=t.log?'food':'log';t[f]--;p[f]++}t.sus[p.i]+=2;await say(`${nm(p)} fouille le sac de ${nm(t)} et repart avec ${pl(g,'ressource')}.`,p)}
- else await say(`${nm(p)} utilise : ${IT[k].n}${t?' sur '+nm(t):''}.`,p);
+ else await say(`${nm(p)} joue ${IT[k].n}${t?' sur '+nm(t):''}.${x}`,p);
+ if(k=='radio'&&p.human)await UI.ask(p,'info',{h:'Vieille radio',m:S.wlist.slice(S.day,S.day+2).map((w,i)=>`Jour ${S.day+i+1} : ${WX[w].n}. ${WX[w].t}`).join(' ')||'Plus rien que des grésillements. C’est le dernier jour.'});
  if(k=='jumelles'){if(p.human)await UI.ask(p,'peek',{t});else if(t.food+t.log>4)p.sus[t.i]+=2}
 }
 function botItems(p){
- const others=live().filter(q=>q!=p),keep=p.sec=='collec'?2:0;
- if(!others.length||p.items.filter(k=>k!='billet').length<=keep)return null;
+ const others=live().filter(q=>q!=p),keep=p.sec=='collec'?3:0;
+ if(!others.length||p.items.length<=keep)return null;
+ const foe=[...others].sort((a,b)=>p.sus[b.i]-p.sus[a.i])[0];
  for(const k of p.items){
-  if(k=='thermos'&&p.frost)return[k];
-  if(k=='fagot'||k=='conserve')return[k];
+  if(!canPlay(p,k))continue;
+  if((k=='thermos'||k=='sock')&&p.frost)return[k];
+  if(['fagot','conserve','fondue','skis','radio'].includes(k))return[k];
+  if(k=='sonde'&&S.lake.filter(t=>!t.o).length>7)return[k];
   if(k=='boulons'&&!ready())return[k];if(k=='planches'&&S.seats<live().length)return[k];
-  if(k=='main'&&(p.gen<.6||p.food+p.log<1))return[k,others.sort((a,b)=>p.sus[b.i]-p.sus[a.i])[0]];
+  if(k=='main'&&(p.gen<.6||p.food+p.log<1))return[k,foe];
+  if(k=='marmotte'&&p.gen<.75&&foe.items.length)return[k,foe];
   if(k=='jumelles')return[k,pick(others)];
+  if(k=='boule'&&S.day>2)return[k,foe];
+  if(k=='sabot'&&p.sec=='rancune'&&p.gen<.6&&S.cable>3&&S.day<6)return[k];
   if((k=='alibi'&&!p.lock||k=='porte'&&!p.dbl)&&(ready()||S.day>4||p.frost==2))return[k]}
  return null;
 }
@@ -251,11 +295,14 @@ async function turn(p){
  if(!p.human)while((x=botItems(p)))await useItem(p,...x);
  for(;;){
   let a=p.human?await UI.ask(p,'act'):botAct(p);
-  if(a.startsWith('item:')){const k=a.slice(5);let t;if(!p.items.includes(k)||IT[k].pas)continue;if(IT[k].tg){const r=await UI.ask(p,'target',{k});if(r=='back')continue;t=S.P[+r];if(!t||t==p||!t.alive)continue}await useItem(p,k,t);continue}
+  if(a.startsWith('item:')){const k=a.slice(5);let t;if(!p.items.includes(k)||!canPlay(p,k))continue;if(IT[k].tg){const r=await UI.ask(p,'target',{k});if(r=='back')continue;t=S.P[+r];if(!t||t==p||!t.alive)continue}await useItem(p,k,t);continue}
+  if(a.startsWith('don:')){const k=a.slice(4);if(!p.items.includes(k))continue;const t=S.P[+await UI.ask(p,'target',{k,don:1})];if(!t||t==p||!t.alive)continue;
+   p.items.splice(p.items.indexOf(k),1);t.items.push(k);t.sus[p.i]-=1.5;await say(`${nm(p)} donne une carte à ${nm(t)}.`,p);if(t.human)await UI.ask(t,'got',{got:[k],from:nm(p)});continue}
   if(a=='forest')await forest(p);else if(a=='lake')await lake(p);else if(a=='attic')await attic(p);
   else if(a=='rest'){p.frost=Math.max(0,p.frost-1);await say(`${nm(p)} se repose près du poêle.`,p)}
   else if(await work(p)===false)continue;
-  return;
+  if(p.again&&p.alive){p.again=false;if(!p.human)while((x=botItems(p)))await useItem(p,...x);continue}
+  p.again=false;return;
  }
 }
 async function vote(k,title,final){
@@ -263,20 +310,21 @@ async function vote(k,title,final){
  if(el.length<k)el=[...el,...shuf(L.filter(p=>!el.includes(p)&&!p.items.includes('billet')))].slice(0,Math.max(k,el.length));
  const tl=Array(S.n).fill(0),bal=[];
  const ch=await gather(L,async p=>{
-  const o=el.filter(q=>q!=p);if(!o.length)return null;
+  const o=el.filter(q=>q!=p);if(!o.length||p.mute)return null;
   const x=p.human?await UI.ask(p,'vote',{o,title,k}):0;
   return p.human?o.find(q=>q.i==+x)||o[0]:o.map(q=>[p.sus[q.i]+R()*2.2+(final&&p.sec=='rancune'&&p.tgt==q.i?3:0),q]).sort((a,b)=>b[0]-a[0])[0][1]});
  L.forEach((p,j)=>{const t=ch[j];if(!t)return;
   tl[t.i]+=p.dbl?2:1;bal.push([p,t,p.dbl]);
  });
  bal.forEach(([p,t])=>t.sus[p.i]+=.9);
- L.forEach(p=>{p.dbl=false;p.lock=false});
+ const hush=L.filter(p=>p.mute);L.forEach(p=>{p.dbl=false;p.lock=false;p.mute=false;p.by=bal.filter(b=>b[1]==p).map(b=>b[0].i)});
  const out=shuf([...el]).sort((a,b)=>tl[b.i]-tl[a.i]||(a.c==4)-(b.c==4)).slice(0,k);
  bal.forEach(([p,t,d])=>S.log.unshift({t:`${nm(p)} désigne ${nm(t)}${d?' (compte double)':''}.`}));
- await UI.show('Résultat du vote',bal.map(([p,t,d])=>`${nm(p)} désigne <b>${nm(t)}</b>${d?' (double)':''}`),(out.length>1?'Désignés : ':'Désigné : ')+out.map(nm).join(', '));
+ await UI.show('Résultat du vote',bal.map(([p,t,d])=>`${nm(p)} désigne <b>${nm(t)}</b>${d?' (double)':''}`).concat(hush.map(p=>`${nm(p)} a pris une boule de neige : pas de voix`)),(out.length>1?'Désignés : ':'Désigné : ')+out.map(nm).join(', '));
  return out;
 }
 async function supper(){
+ if(S.sab){const b=S.cable;S.cable=Math.max(0,S.cable-S.sab);S.sab=0;if(b>S.cable){flash('sabot');live().forEach(p=>live().forEach(q=>{if(p!=q)p.sus[q.i]+=R()*.7}));await say(`Un grain de sable dans l’engrenage ! Le câble perd ${pl(b-S.cable,'cran')}. Qui a fait ça ?`)}}
  const L=live(),nF=L.length,nL=needL();let sF=0,sL=0;
  const gifts=await gather(L,async p=>{
   let f,l;
@@ -291,7 +339,12 @@ async function supper(){
  S.potF=Math.max(0,S.potF-nF);S.potL=Math.max(0,S.potL-nL);
  S.log.unshift({t:`Caisse du soir : ${pl(sF,'vivre')} et ${pl(sL,'bûche')}${m?`, il manque ${m}`:', tout le monde passe la nuit'}.`});
  await UI.show('On ouvre la caisse',[`Dons secrets : <b>${pl(sF,'vivre')}</b> et <b>${pl(sL,'bûche')}</b>`,`Besoin : ${pl(nF,'vivre')} et ${pl(nL,'bûche')}`],m?`Il manque ${pl(mF,'vivre')} et ${pl(mL,'bûche')}. Quelqu’un va le payer.`:'Le compte est bon. Nuit tranquille.');
- if(m){L.forEach(p=>L.forEach(q=>{if(p!=q&&R()<.4)p.sus[q.i]+=R()*.8}));const k=Math.min(L.length,Math.ceil(m/2));for(const p of await vote(k,'Qui passe la nuit près de la porte ?'))await frost(p,'nuit dehors')}
+ if(m){L.forEach(p=>L.forEach(q=>{if(p!=q&&R()<.4)p.sus[q.i]+=R()*.8}));const k=Math.min(L.length,Math.ceil(m/2));const out=await vote(k,'Qui passe la nuit près de la porte ?');
+  for(let i=0;i<out.length;i++){const p=out[i],o=p.by.map(j=>S.P[j]).filter(q=>q.alive&&!out.includes(q));
+   if(!p.items.includes('baton')||!o.length)continue;let t;
+   if(p.human){const a=await UI.ask(p,'baton',{o,k:'baton'});t=o.find(q=>q.i==+a&&a!='no');if(!t||!p.items.includes('baton'))continue}else t=o.sort((a,b)=>p.sus[b.i]-p.sus[a.i])[0];
+   spend(p,'baton');flash('baton',p);out[i]=t;t.sus[p.i]+=1;await say(`Retour de bâton ! ${nm(p)} renvoie la sanction à ${nm(t)}.`,p)}
+  for(const p of out)await frost(p,'nuit dehors')}
 }
 async function depart(){
  if(!ready()||!S.seats)return false;
@@ -328,7 +381,7 @@ async function run(resume){
 function auto(p,k,o){
  if(k=='act')return botAct(p);if(k=='forest'||k=='lake')return'stop';
  if(k=='work')return(S.seats>=live().length&&!ready()?'c':ready()?'s':S.seats?'c':'s')+':0';
- if(k=='target')return'back';if(k=='vote')return''+pick(o.o).i;
+ if(k=='target')return'back';if(k=='react')return'yes';if(k=='baton')return''+pick(o.o).i;if(k=='vote')return''+pick(o.o).i;
  if(k=='leave')return S.seats>=live().length?'yes':'no';
  if(k=='give')return Math.ceil(Math.max(0,o.nF-S.potF)/live().length)+':'+Math.ceil(Math.max(0,o.nL-S.potL)/live().length);
  return'ok'}
@@ -341,6 +394,9 @@ const HAT=[
 '<path d="M24 38Q24 16 50 16T76 38Z" fill="#ffd05e"/><path d="M20 36h60v6H20Z" fill="#dba52c"/><circle cx="50" cy="27" r="6" fill="#fff"/>',
 '<path d="M31 34V10h38v24Z" fill="#2d1433"/><path d="M20 33h60v6H20Z" fill="#2d1433"/><path d="M31 26h38v7H31Z" fill="#d42c25"/>',
 '<path d="M23 42Q22 16 50 16T77 42l-8-4H31Z" fill="#7d4a78"/><path d="M23 40v18l7-4V38ZM77 40v18l-7-4V38Z" fill="#fff3e6"/>'];
+let shown=0;
+function showCard(){const c=S&&S.play,e=$('cardfx');if(!c){shown=0;e.innerHTML='';return}if(c.n==shown)return;const first=!shown&&S.resumed;shown=c.n;if(first||!IT[c.k])return;
+ e.innerHTML=`<div class="fly">${cardHtml(c.k)}<div class="back"></div></div>`;clearTimeout(showCard.t);showCard.t=setTimeout(()=>{e.innerHTML=''},2400)}
 const face=c=>{const h=CH[c];return`<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="49" fill="#f4977a"/><path d="M12 99Q16 72 50 72T88 99Q50 104 12 99Z" fill="${h.coat}"/><path d="M50 72Q84 72 88 99q-14 3-28 2Z" fill="#2d1433" opacity=".18"/><path d="M26 40Q22 66 30 70h40Q78 66 74 40Z" fill="${h.hair}"/><path d="M30 38h40v20Q68 77 50 77T30 58Z" fill="${h.skin}"/><path d="M60 38h10v20Q68 77 50 77 62 66 60 38Z" fill="#7a2f3a" opacity=".2"/><circle cx="42" cy="53" r="3" fill="#2d1433"/><circle cx="59" cy="53" r="3" fill="#2d1433"/>${c==4?'<g fill="none" stroke="#2d1433" stroke-width="2"><circle cx="42" cy="53" r="7"/><circle cx="59" cy="53" r="7"/><path d="M49 53h3"/></g><path d="M40 65q10-7 21 0-11 4-21 0Z" fill="#6b4a3a"/>':c==2?'<path d="M31 58q4 21 19 21t20-21q-8 6-20 5-12 1-19-5Z" fill="#b5502c"/><path d="M44 68h12" stroke="#fff" stroke-width="3"/>':'<path d="M44 66q6 5 13 0" fill="none" stroke="#2d1433" stroke-width="2.5" stroke-linecap="round"/>'}${HAT[h.hat]}</svg>`};
 const DIE={v:'<path d="M4 14h22q8 0 8-6t-7-5M4 22h30M4 30h18q7 0 7 5" fill="none" stroke="#2d1433" stroke-width="4" stroke-linecap="round"/>',0:'<path d="M12 12l14 14M26 12L12 26" stroke="#c9b5c4" stroke-width="4"/>',1:'<g transform="translate(0 0)"><rect x="4" y="13" width="30" height="12" rx="6" fill="#8c3f3d"/><circle cx="29" cy="19" r="4" fill="#fbd0a0"/></g>',2:'<rect x="4" y="5" width="30" height="12" rx="6" fill="#8c3f3d"/><circle cx="29" cy="11" r="4" fill="#fbd0a0"/><rect x="4" y="21" width="30" height="12" rx="6" fill="#8c3f3d"/><circle cx="29" cy="27" r="4" fill="#fbd0a0"/>'};
 const die=x=>`<div class="die${x=='v'?' v':''}" role="img" aria-label="${x=='v'?'vent':pl(x,'bûche')}"><svg viewBox="0 0 38 38">${DIE[x]}</svg></div>`;
@@ -358,7 +414,7 @@ function draw(){
  $('smoke').innerHTML=Array.from({length:S?Math.min(5,1+S.potL):2},(_,i)=>`<circle cx="${142+i*9}" cy="${200-i*19}" r="${8+i*3}"/>`).join('');
  $('cab').classList.toggle('off',!!(S&&S.over&&S.over.ab.length));
  $('crew').innerHTML=S?S.P.map(p=>`<div class="pl${S.cur==p.i?' on':''}${p.alive?'':' dead'}">${face(p.c)}<b>${nm(p)}</b>${S.net?`<span class="nk">${p.nick||'bot'}${p.off?' (absent)':''}</span>`:''}<div class="fr" role="img" aria-label="${pl(p.frost,'gelure')} sur 3">${[0,1,2].map(i=>`<i class="${i<p.frost?'f':''}"></i>`).join('')}</div></div>`).join(''):'';
- if(board)board.set();
+ if(board)board.set();showCard();
  $('lines').innerHTML=S?S.log.map(l=>`<p class="${l.k||''}">${esc(l.t)}</p>`).join(''):'<p>La partie n’a pas commencé.</p>';
 }
 $('snow').innerHTML=Array.from({length:34},(_,i)=>`<circle cx="${(i*137)%860}" cy="-10" r="${1.5+i%3}" style="animation-delay:-${(i*1.37)%7}s"/>`).join('');
@@ -368,19 +424,24 @@ $('tags').addEventListener('click',e=>{const b=e.target.closest('button');if(b)d
 const put=h=>{$('panel').innerHTML=h;return new Promise(r=>{res=r})};
 $('panel').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b||b.disabled||!res)return;const r=res;res=null;r(b.dataset.v)});
 const who=(p,t)=>`<div class="who">${face(p.c)}<div><h2>${nm(p)}</h2><span>${t||CH[p.c].job}</span></div></div>`;
-const bag=p=>`<div class="bag"><span><b>${p.food}</b> vivre${p.food>1?'s':''}</span><span><b>${p.log}</b> bûche${p.log>1?'s':''}</span><span><b>${p.items.length}</b> objet${p.items.length>1?'s':''}</span><em>${secT(p)}</em></div>`;
+const bag=p=>`<div class="bag"><span><b>${p.food}</b> vivre${p.food>1?'s':''}</span><span><b>${p.log}</b> bûche${p.log>1?'s':''}</span><span><b>${p.items.length}</b> carte${p.items.length>1?'s':''}</span><em>${secT(p)}</em></div>`;
 const V={
-act:p=>who(p,CH[p.c].pow)+bag(p)+`<div class="acts">${[['forest','Forêt','Lancer les dés, ramener des bûches'],['lake','Lac gelé',`Pêcher, ${S.lake.filter(t=>!t.o).length} trous restants`],['work','Atelier','Réparer câble ou sièges'],['attic','Grenier','Piocher un objet'],['rest','Repos','Soigner une gelure']].map(a=>`<button data-v="${a[0]}" class="ac"${a[0]=='rest'&&!p.frost||a[0]=='lake'&&!S.lake.some(t=>!t.o)||a[0]=='work'&&ready()&&S.seats>=S.n?' disabled':''}><span class="ic">${IC[a[0]]}</span><span>${a[1]}<small>${a[2]}</small></span></button>`).join('')}</div>`+(p.items.length?`<h3>Tes objets, à jouer avant l’action</h3><div class="items">${p.items.map(k=>`<button class="alt" data-v="item:${k}"${IT[k].pas?' disabled':''}><b>${IT[k].n}</b> : ${IT[k].t}</button>`).join('')}</div>`:''),
+act:p=>who(p,CH[p.c].pow)+bag(p)+`<div class="acts">${[['forest','Forêt','Lancer les dés, ramener des bûches'],['lake','Lac gelé',`Pêcher, ${S.lake.filter(t=>!t.o).length} trous restants`],['work','Atelier','Réparer câble ou sièges'],['attic','Grenier','Piocher une carte'],['rest','Repos','Soigner une gelure']].map(a=>`<button data-v="${a[0]}" class="ac"${a[0]=='rest'&&!p.frost||a[0]=='lake'&&!S.lake.some(t=>!t.o)||a[0]=='work'&&ready()&&S.seats>=S.n?' disabled':''}><span class="ic">${IC[a[0]]}</span><span>${a[1]}<small>${a[2]}</small></span></button>`).join('')}</div>`+(p.items.length?`<h3>Ta main, à jouer avant ton action</h3><div class="hand">${p.items.map(k=>cardHtml(k,'card:'+k)).join('')}</div>`:'<h3>Ta main est vide. Le grenier en est plein.</h3>'),
+card:(p,o)=>who(p,'Ta carte')+`<div class="big">${cardHtml(o.k)}</div><div class="row">${IT[o.k].pas?'':`<button class="go" data-v="item:${o.k}"${canPlay(p,o.k)?'':' disabled'}>Jouer</button>`}${live().length>1?btn('don:'+o.k,'Donner à quelqu’un'):''}${btn('back','Retour','alt')}</div>${IT[o.k].pas?'<p style="margin-top:10px">Rien à faire : le jeu te la proposera au bon moment.</p>':''}`,
+react:(p,o)=>who(p,'Une réaction ?')+`<p>${o.why}</p><div class="big">${cardHtml(o.k)}</div><div class="row">${btn('yes','Jouer la carte','go')}${btn('no','Encaisser')}</div>`,
+baton:(p,o)=>who(p,'Le vote t’a désigné')+`<div class="big">${cardHtml(o.k)}</div><p>À qui renvoyer la sanction ?</p>`+people(o.o)+`<div class="row">${btn('no','Encaisser')}</div>`,
+info:(p,o)=>who(p,o.h)+`<p style="font-size:18px">${o.m}</p><div class="row">${btn('ok','Compris','go')}</div>`,
 forest:(p,o)=>who(p,'En forêt')+`<div class="dice">${o.all.map(die).join('')}</div><p><b>${pl(o.h,'bûche')}</b>, ${o.v} vent${o.v>1?'s':''} sur ${o.lim} avant la catastrophe.</p>`+(o.bust?`<p>Le vent t’emporte la récolte.</p><div class="row">${btn('ok','Rentrer gelé','go')}</div>`:`<div class="row">${btn('go','Relancer 3 dés','go')}${btn('stop','Rentrer avec '+pl(o.h,'bûche'))}</div>`),
 lake:(p,o)=>who(p,'Sur le lac gelé')+`<p>${o.msg||'Choisis où percer.'} Fissures encore cachées : <b>${S.crk??S.lake.filter(t=>!t.o&&t.v=='x').length}</b>. Trous percés : ${o.k} sur 4.</p><div class="lake">${S.lake.map((t,i)=>`<button data-v="${i}" class="${t.o?(t.v=='x'?'cr':'op'):''}"${t.o||o.bust||o.end?' disabled':''} aria-label="${t.o?(t.v=='x'?'fissure':pl(t.v,'vivre')):'trou '+(i+1)}">${t.o?(t.v=='x'?'Crac':t.v?'+'+t.v:'Vide'):''}</button>`).join('')}</div><div class="row">${o.bust?btn('ok','Plouf. Rentrer trempé','go'):o.end?btn('ok','Rentrer avec '+pl(o.h,'vivre'),'go'):btn('stop',o.k?'Rentrer avec '+pl(o.h,'vivre'):'Renoncer à pêcher')}</div>`,
 work:p=>who(p,'À l’atelier')+bag(p)+`<p>Câble ${S.cable}/${S.need}, sièges ${S.seats}/${S.n}. Une bûche dépensée donne +2 au lieu de +1.</p><div class="acts">${[['c','Câble',ready()],['s','Sièges',S.seats>=S.n]].map(a=>`<button data-v="${a[0]}:0"${a[2]?' disabled':''}>${a[1]} +1<small>Gratuit</small></button><button data-v="${a[0]}:1"${a[2]||!p.log?' disabled':''}>${a[1]} +2<small>Coûte 1 bûche</small></button>`).join('')}</div><div class="row">${btn('back','Retour','alt')}</div>`,
-got:(p,o)=>who(p,'Au grenier')+`<ul class="res">${o.got.map(k=>`<li><b>${IT[k].n}</b> : ${IT[k].t}</li>`).join('')}</ul><div class="row">${btn('ok','Ranger dans le sac','go')}</div>`,
-peek:(p,o)=>who(o.t,'Vu aux jumelles')+bag(o.t)+`<p>${o.t.items.length?'Objets : '+o.t.items.map(k=>IT[k].n).join(', '):'Aucun objet'}</p><div class="row">${btn('ok','Intéressant','go')}</div>`,
-target:(p,o)=>who(p,IT[o.k].n+' : sur qui ?')+people(live().filter(q=>q!=p))+`<div class="row">${btn('back','Retour','alt')}</div>`,
+got:(p,o)=>who(p,o.from?'Cadeau de '+o.from:o.got.length>1?'Nouvelles cartes':'Nouvelle carte')+`<div class="big">${o.got.map(k=>cardHtml(k)).join('')}</div><div class="row">${btn('ok','Ranger dans le sac','go')}</div>`,
+peek:(p,o)=>who(o.t,'Vu aux jumelles')+bag(o.t)+(o.t.items.length?`<div class="hand">${o.t.items.map(k=>cardHtml(k)).join('')}</div>`:'<p>Aucune carte</p>')+`<div class="row">${btn('ok','Intéressant','go')}</div>`,
+target:(p,o)=>who(p,IT[o.k].n+(o.don?' : à qui la donner ?':' : sur qui ?'))+people(live().filter(q=>q!=p))+`<div class="row">${btn('back','Retour','alt')}</div>`,
 vote:(p,o)=>who(p,o.title)+`<p>${o.k>1?o.k+' personnes seront désignées.':'Une personne sera désignée.'} Les votes seront révélés.${p.dbl?' Ton vote compte double.':''}</p>`+people(o.o),
 leave:p=>who(p,'Partir ce soir ?')+bag(p)+`<p>${S.seats} siège${S.seats>1?'s':''} pour ${live().length} survivants.${S.seats<live().length?' Certains resteront à quai.':' Tout le monde peut monter.'}</p><div class="row">${btn('yes','Partir maintenant','go')}${btn('no','Attendre')}</div>`,
 };
 const people=l=>`<div class="vote">${l.map(q=>`<button data-v="${q.i}">${face(q.c)}${nm(q)}</button>`).join('')}</div>`;
+async function hand(p,o){for(;;){const a=await put(V.act(p,o));if(!a.startsWith('card:'))return a;const b=await put(V.card(p,{k:a.slice(5)}));if(b!='back')return b}}
 async function give(p,o){
  let f=0,l=0;
  const h=()=>who(p,'Don secret pour la nuit')+bag(p)+`<p>Il faut <b>${pl(o.nF,'vivre')}</b> (réserve : ${S.potF}) et <b>${pl(o.nL,'bûche')}</b> (réserve : ${S.potL}). Seul le total sera révélé.</p><div class="step"><span>Vivres</span>${btn('f-','−')}<output>${f}</output>${btn('f+','+')}</div><div class="step"><span>Bûches</span>${btn('l-','−')}<output>${l}</output>${btn('l+','+')}</div><div class="row">${btn('ok','Glisser dans la caisse','go')}</div>`;
@@ -401,7 +462,7 @@ function mkUI(t){
   if(p.uid)return g(await askNet(p,k,o));
   busy=true;share({});
   if(!S.net&&S.P.filter(q=>q.human).length>1&&viewer!=p.i){await put(who(p,'À toi de jouer')+`<p>Passe l’écran à <b>${nm(p)}</b>. Les autres regardent ailleurs.</p><div class="row">${btn('ok','C’est moi, afficher','go')}</div>`);if(t!=tok)return never;viewer=p.i}
-  const a=k=='give'?await give(p,o):await put(V[k](p,o));busy=false;if(t==tok&&asks.size)waitPanel();return g(a)},
+  const a=k=='give'?await give(p,o):k=='act'?await hand(p,o):await put(V[k](p,o));busy=false;if(t==tok&&asks.size)waitPanel();return g(a)},
  save(){store()}}
 }
 const endHtml=()=>{const o=S.over;return `<h2>${o.ab.length?(o.ab.length==S.n?'Tout le monde est sauvé':'La cabine quitte la montagne'):'L’avalanche emporte le refuge'}</h2><p>${o.ab.length?`Départ le soir du jour ${S.day}.`:'Personne n’a pu partir. Tout le monde perd.'}</p><ul class="res">${S.P.map(p=>`<li><b>${nm(p)}</b> : ${o.win.includes(p.i)?'<b>victoire éclatante</b>':o.ab.includes(p.i)?'à bord, victoire':p.alive?'resté derrière':'éliminé'}<br><span style="color:var(--soft)">${secT(p)}</span></li>`).join('')}</ul>`};
@@ -453,6 +514,30 @@ const ART={
  crate:svg(50,46,'<path d="M8 6h34v12H8Z" fill="#d42c25"/><ellipse cx="17" cy="9" rx="8" ry="6" fill="#e58a2e"/><path d="M26 14q8-14 15 0Z" fill="#fff3e6"/><path d="M4 16h42v28H4Z" fill="#c98f57"/><path d="M4 25h42M4 34h42" stroke="#8c5a3c" stroke-width="3"/><path d="M9 16v28M41 16v28" stroke="#e0b27c" stroke-width="5"/>'),
  puff:svg(40,40,'<circle cx="20" cy="20" r="17" fill="#fff3e6"/>')};
 const cabSvg=n=>svg(150,140,`<path d="M71 0h8v36h-8Z" fill="#2d1433"/><path d="M56 0h38v9H56Z" fill="#2d1433"/><rect x="8" y="34" width="134" height="98" rx="22" fill="#d42c25"/><path d="M8 92h134v18a22 22 0 0 1-22 22H30a22 22 0 0 1-22-22Z" fill="#9c1a22"/><rect x="20" y="46" width="110" height="42" rx="9" fill="#fff0c9"/>${Array.from({length:n},(_,i)=>`<path d="M${24+i*17} 88V72a7 7 0 0 1 14 0v16Z" fill="#4a2750"/>`).join('')}<path d="M75 46v42" stroke="#d42c25" stroke-width="4"/><path d="M8 100h134" stroke="#fff3e6" stroke-width="5"/>`);
+/* cartes : une illustration par carte, dessinées en 100 x 70 */
+const CA={
+thermos:['#f9c9a8','<path d="M38 18h24v42q0 6-6 6H44q-6 0-6-6Z" fill="#2b7680"/><path d="M38 34h24v9H38Z" fill="#fff3e6"/><path d="M40 8h20v12H40Z" fill="#c9d6de"/><path d="M66 60V46h14v14q0 5-5 5h-4q-5 0-5-5Z" fill="#c9d6de"/><path d="M70 41q-4-5 0-10M77 41q-4-5 0-10" fill="none" stroke="#fff" stroke-width="3"/>'],
+fagot:['#a9cfc4','<g fill="#8c5a3c"><path d="M14 40h64v10H14Z"/><path d="M20 28h62v10H20Z"/><path d="M18 52h66v10H18Z"/></g><g fill="#f0c89a"><circle cx="79" cy="45" r="6"/><circle cx="83" cy="33" r="6"/><circle cx="85" cy="57" r="6"/></g><path d="M40 24q-5 20 0 42M46 24q-5 20 0 42" stroke="#d42c25" stroke-width="4" fill="none"/><path d="M42 25q-12-14 2-13 9 2 2 13Z" fill="#d42c25"/>'],
+conserve:['#f7d58f','<path d="M18 26h28v36H18Z" fill="#d42c25"/><path d="M18 36h28v14H18Z" fill="#fff3e6"/><ellipse cx="32" cy="26" rx="14" ry="5" fill="#c9d6de"/><ellipse cx="32" cy="62" rx="14" ry="5" fill="#9c1a22"/><path d="M52 32h30v30H52Z" fill="#2b7680"/><path d="M52 40h30v12H52Z" fill="#fff3e6"/><ellipse cx="67" cy="32" rx="15" ry="5" fill="#c9d6de"/><path d="M59 46q7-7 14 0 4-4 5-4v8l-5-4q-7 7-14 0Z" fill="#e58a2e"/>'],
+fondue:['#f4977a','<path d="M22 32h56q-2 24-20 26H42Q24 56 22 32Z" fill="#9c1a22"/><path d="M76 36h18v7H75Z" fill="#6a3b35"/><ellipse cx="50" cy="32" rx="28" ry="8" fill="#ffd77f"/><path d="M36 38q0 14 5 14t4-13Z" fill="#ffd77f"/><path d="M58 32 78 6M46 30 34 5" stroke="#4a2750" stroke-width="3"/><path d="M52 24h12v11H52Z" fill="#c98f57"/><path d="M42 60q8 9 16 0-2-7-8-10-6 4-8 10Z" fill="#e58a2e"/>'],
+boulons:['#c5d3dd','<path d="M18 36h64v26H18Z" fill="#d42c25"/><path d="M14 28h72v10H14Z" fill="#9c1a22"/><path d="M34 12h14l7 9-7 9H34l-7-9Z" fill="#8a93a3"/><circle cx="41" cy="21" r="5" fill="#4a3558"/><path d="M62 8h12v9H62ZM65 17h6v12h-6Z" fill="#6f7888"/><path d="M42 44h16v9H42Z" fill="#fff3e6"/>'],
+planches:['#d9c3e0','<path d="M12 32h76v8H12Z" fill="#c98f57"/><path d="M12 18h76v7H12Z" fill="#a8643f"/><path d="M22 40 34 62M34 40 22 62M66 40 78 62M78 40 66 62" stroke="#6a3b35" stroke-width="5"/><path d="M20 18v18M80 18v18" stroke="#6a3b35" stroke-width="5"/>'],
+skis:['#b7e0e8','<path d="M0 70 100 34v36Z" fill="#fff"/><path d="M26 64 62 10q3-6 9-3l-34 58ZM46 66 78 16q3-6 9-3L57 66Z" fill="#d42c25"/><path d="M46 34l9 6M64 38l9 6" stroke="#2d1433" stroke-width="6"/><path d="M14 60 34 12M86 60 92 22" stroke="#4a3558" stroke-width="3"/>'],
+sonde:['#8fc9d6','<path d="M0 44h100v26H0Z" fill="#dff5f8"/><path d="M34 44 50 56l-6 14M50 56l18-4 12 12" stroke="#1f5c6d" stroke-width="4" fill="none"/><path d="M50 4v48" stroke="#d42c25" stroke-width="6"/><path d="M50 12v7M50 26v7M50 40v7" stroke="#fff3e6" stroke-width="6"/><path d="M38 5h24" stroke="#2d1433" stroke-width="6"/>'],
+radio:['#f2b8a0','<path d="M16 26h68v36H16Z" fill="#7d4230"/><circle cx="35" cy="44" r="12" fill="#f0c89a"/><circle cx="35" cy="44" r="6" fill="#7d4230"/><path d="M54 33h24v10H54Z" fill="#ffd77f"/><path d="M68 33v10" stroke="#d42c25" stroke-width="3"/><circle cx="59" cy="53" r="4" fill="#fff3e6"/><circle cx="73" cy="53" r="4" fill="#fff3e6"/><path d="M72 26 90 5" stroke="#4a3558" stroke-width="3"/><circle cx="90" cy="6" r="4" fill="#d42c25"/>'],
+jumelles:['#c98ea5','<path d="M24 14h16l6 36a14 14 0 1 1-28 0ZM60 14h16l6 36a14 14 0 1 1-28 0Z" fill="#33203f"/><path d="M42 26h16v14H42Z" fill="#4a3558"/><circle cx="32" cy="50" r="10" fill="#a8dfe0"/><circle cx="68" cy="50" r="10" fill="#a8dfe0"/><path d="M27 46q3-5 8-4M63 46q3-5 8-4" stroke="#fff" stroke-width="3" fill="none"/>'],
+main:['#e98a7e','<path d="M52 34h36v32H52Z" fill="#a8643f"/><path d="M58 34q12-18 24 0" stroke="#6a3b35" stroke-width="5" fill="none"/><path d="M52 44h36" stroke="#6a3b35" stroke-width="4"/><path d="M0 30h26v20H0Z" fill="#33203f"/><path d="M24 30q18-4 34 4 4 4-2 6l-14-1 18 5q4 5-3 6l-16-2q-10 4-17 1Z" fill="#4a3558"/>'],
+marmotte:['#f7d58f','<path d="M0 58h100v12H0Z" fill="#fff"/><path d="M34 62V32q0-20 17-20t17 20v30Z" fill="#8c5a3c"/><path d="M41 62V44q10-9 20 0v18Z" fill="#e0b27c"/><circle cx="38" cy="16" r="5" fill="#6a3b35"/><circle cx="64" cy="16" r="5" fill="#6a3b35"/><circle cx="45" cy="26" r="3" fill="#2d1433"/><circle cx="58" cy="26" r="3" fill="#2d1433"/><ellipse cx="51" cy="32" rx="4" ry="3" fill="#2d1433"/><path d="M48 35h7v7h-7Z" fill="#fff"/><path d="M62 38h15v21H62Z" fill="#d42c25"/><path d="M65 41h9v15h-9Z" fill="#fff3e6"/>'],
+boule:['#7fb9c6','<circle cx="62" cy="36" r="21" fill="#fff"/><path d="M80 25a21 21 0 0 1-34 25q24 4 34-25Z" fill="#c9dfe8"/><path d="M36 22H8M34 36H2M38 50H12" stroke="#fff" stroke-width="5" stroke-linecap="round"/><circle cx="88" cy="12" r="4" fill="#fff"/><circle cx="90" cy="58" r="5" fill="#fff"/>'],
+sabot:['#4a3558','<g fill="#c9d6de"><circle cx="40" cy="38" r="20"/><path d="M35 10h10v56H35ZM12 33h56v10H12Z"/><path d="M35 10h10v56H35Z" transform="rotate(45 40 38)"/><path d="M35 10h10v56H35Z" transform="rotate(-45 40 38)"/></g><circle cx="40" cy="38" r="8" fill="#4a3558"/><path d="M58 0h30L70 26Z" fill="#f0c89a"/><g fill="#ffd77f"><circle cx="66" cy="32" r="3"/><circle cx="60" cy="42" r="3"/><circle cx="70" cy="46" r="3"/><circle cx="62" cy="54" r="3"/></g>'],
+porte:['#ffd77f','<path d="M22 28h16l34-18v50L38 44H22Z" fill="#d42c25"/><path d="M22 28h12v16H22Z" fill="#9c1a22"/><path d="M34 44h10l4 18H38Z" fill="#4a3558"/><path d="M72 8v54" stroke="#fff3e6" stroke-width="6"/><path d="M81 24l12-6M82 36h14M81 48l12 6" stroke="#2d1433" stroke-width="4"/>'],
+alibi:['#b9c6b4','<path d="M20 12h60v48H20Z" fill="#a9a3ad"/><path d="M20 28h60M20 44h60M40 12v16M62 12v16M30 28v16M52 28v16M72 28v16M42 44v16M62 44v16" stroke="#7d7784" stroke-width="3"/><path d="M36 36l11 12 21-26" fill="none" stroke="#fff" stroke-width="9"/><path d="M36 36l11 12 21-26" fill="none" stroke="#2b7680" stroke-width="5"/>'],
+couv:['#6b3f86','<path d="M20 60Q22 16 50 12q28 4 30 48-10 6-20 0-10 6-20 0-10 6-20 0Z" fill="#ffd77f"/><path d="M50 12q28 4 30 48-10 6-20 0Q66 34 50 12Z" fill="#e0a83a"/><path d="M34 30l-6 24M44 24l-2 32" stroke="#fff3e6" stroke-width="3"/><circle cx="50" cy="27" r="10" fill="#f5cdb0"/><path d="M45 26h3M53 26h3" stroke="#2d1433" stroke-width="3"/><path d="M46 32q4 3 8 0" stroke="#2d1433" stroke-width="2" fill="none"/>'],
+baton:['#dba0ae','<path d="M22 54 66 14" stroke="#7d4230" stroke-width="11" stroke-linecap="round"/><path d="M22 54 66 14" stroke="#a8643f" stroke-width="5" stroke-linecap="round"/><path d="M76 20q18 22-4 36-14 8-28 3" fill="none" stroke="#6b3f86" stroke-width="6"/><path d="M50 48 34 55l14 12Z" fill="#6b3f86"/>'],
+billet:['#cf8ba0','<g transform="rotate(-8 50 36)"><path d="M12 16h76v12a7 7 0 0 0 0 14v12H12V42a7 7 0 0 0 0-14Z" fill="#fff3e6"/><path d="M66 16v38" stroke="#d42c25" stroke-width="3" stroke-dasharray="4 4"/><rect x="24" y="26" width="32" height="19" rx="6" fill="#d42c25"/><path d="M29 30h22v7H29Z" fill="#ffd77f"/><path d="M40 18v8" stroke="#2d1433" stroke-width="3"/><path d="M77 25l3 6 6 1-5 4 1 7-5-4-5 4 1-7-5-4 6-1Z" fill="#e0a83a"/></g>'],
+sock:['#a8dfe0','<path d="M38 8h24v28q0 6 8 9l12 5q6 10-4 13H56Q38 62 38 46Z" fill="#d42c25"/><path d="M36 6h28v10H36Z" fill="#fff3e6"/><path d="M38 22h24v6H38ZM38 34h24v5H38Z" fill="#ffd77f"/><path d="M70 45l12 5q6 10-4 13h-9q-6-9 1-18Z" fill="#fff3e6"/><circle cx="50" cy="51" r="4" fill="#9c1a22"/>']};
+const cardHtml=(k,v)=>{const c=IT[k],t=v?'button':'div';return`<${t} class="cd" style="--c:${TY[c.y][1]}"${v?` data-v="${v}"`:''}><svg viewBox="0 0 100 70" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="M-40-40h180v150H-40Z" fill="${CA[k][0]}"/>${CA[k][1]}</svg><b>${c.n}</b><span>${c.t}</span><i>${TY[c.y][0]}</i></${t}>`};
+
 const IC={forest:ART.tree,lake:svg(60,60,'<circle cx="30" cy="32" r="26" fill="#a8dfe0"/><ellipse cx="30" cy="40" rx="15" ry="8" fill="#1f5c6d"/><path d="M12 6 32 38" stroke="#e0b27c" stroke-width="4"/><path d="M24 40q9-8 17 0l6-5v10l-6-5q-8 8-17 0Z" fill="#f4977a"/>'),work:cabSvg(4),attic:ART.barn,rest:svg(60,60,'<path d="M14 22h28v22a10 10 0 0 1-10 10h-8a10 10 0 0 1-10-10Z" fill="#d42c25"/><path d="M42 27h6q6 0 6 7t-6 7h-6" fill="none" stroke="#d42c25" stroke-width="5"/><path d="M22 16q-5-5 0-12M34 16q-5-5 0-12" fill="none" stroke="#fff3e6" stroke-width="3"/>')};
 let board=null;
 async function initBoard(){
@@ -508,6 +593,8 @@ function makeBoard(){
  // réserves et fumée
  const logs=[0,1,2,3].map(i=>put3(ART.logs,.42,-1.55+(i%2)*.35,.54+(i>1?.36:0),.55+(i%2)*.22,4)),crates=[0,1,2,3].map(i=>put3(ART.crate,.44,1.3+(i%2)*.42,.54+(i>1?.36:0),.45+(i%2)*.2,4));
  const puffs=[0,1,2,3].map(i=>{const m=card(ART.puff,.5,0);m.castShadow=false;m.material.transparent=true;m.material.alphaTest=0;m.material.alphaToCoverage=false;m.material.depthWrite=false;sc.add(m);return m});
+ // pioche en 3D près du grenier
+ const pile=new T.Group();for(let i=0;i<9;i++){const m=new T.Mesh(new T.BoxGeometry(.5,.035,.7),mat(i%2?'#fff3e6':'#d42c25'));m.position.set((i%3-1)*.012,i*.037,0);m.rotation.y=(i%4-1.5)*.04;m.castShadow=true;pile.add(m)}pile.position.set(4.85,.56,-.05);pile.rotation.y=-.35;sc.add(pile);
  // piste des jours
  const num=(t,bg,fg)=>{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');x.fillStyle=bg;x.fillRect(0,0,128,128);x.fillStyle=fg;x.font='900 80px Karla,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(t,64,70);return new T.CanvasTexture(c)};
  const days=Array.from({length:DAYS},(_,i)=>{const m=new T.Mesh(new T.CylinderGeometry(.4,.44,.12,28),[mat('#d8b08a'),mat('#fff',{map:num(i+1,'#fff3e6','#7d4230')}),mat('#7d4230')]);m.rotation.y=Math.PI/2;m.position.set((i-3.5)*1.22,-.12,5.35);m.castShadow=true;sc.add(m);return m});
@@ -651,7 +738,7 @@ function share(x){
  const pub={},priv={};
  if(lob)pub.lob=lob.map(s=>({k:s.k,nick:s.nick||'',u:s.uid||''}));
  else if(S){
-  for(const k of['day','n','need','cable','seats','potF','potL','wx','cur','over','night','dice'])pub[k]=S[k]??null;
+  for(const k of['day','n','need','cable','seats','potF','potL','wx','cur','over','night','dice','play'])pub[k]=S[k]??null;
   pub.net=S.net;pub.lake=S.lake.map(t=>t.o?{o:1,v:t.v}:{});pub.crk=S.lake.filter(t=>!t.o&&t.v=='x').length;
   pub.P=S.P.map(p=>({i:p.i,c:p.c,at:p.at||'home',nick:p.nick,frost:p.frost,alive:p.alive,off:!!p.uid&&!online.has(p.uid),free:canTake(p)?1:0,...(S.over?{sec:p.sec,tgt:p.tgt}:{})}));
   pub.log=S.log.slice(0,8);pub.show=extra.show||null;pub.msg=extra.msg||null;pub.mp=extra.mp??-1;
@@ -766,10 +853,10 @@ async function joinGame(code,nick){
   const p=g.P[my.i],a=my.ask;
   if(a&&a.id!=done){
    if(seen=='ask'+a.id)return;seen='ask'+a.id;
-   const o=a.o||{};if(a.k=='vote')o.o=o.o.map(i=>g.P[i]);if(o.t)o.t={...g.P[o.t.i],...o.t};
+   const o=a.o||{};if(Array.isArray(o.o))o.o=o.o.map(i=>g.P[i]);if(o.t)o.t={...g.P[o.t.i],...o.t};
    if(navigator.vibrate)try{navigator.vibrate(60)}catch(e){}
    const ans=v=>{if(t!=tok)return;done=a.id;send({a:[a.id,v]});seen='';if(last)state(last)};
-   if(a.k=='give')give(p,o).then(ans);else put(V[a.k](p,o)).then(ans);return}
+   if(a.k=='give')give(p,o).then(ans);else if(a.k=='act')hand(p,o).then(ans);else put(V[a.k](p,o)).then(ans);return}
   if(g.show)return page('s'+g.show[0]+g.show[1].join(),`<h2>${g.show[0]}</h2><ul class="res">${g.show[1].map(x=>`<li>${bold(x)}</li>`).join('')}</ul>${g.show[2]?`<p><b>${g.show[2]}</b></p>`:''}<p>L’hôte fait avancer la partie.</p>`);
   const q=g.P[g.mp];
   page('w'+g.msg+g.wait+my.food+my.log+my.items,who(p,p.alive?CH[p.c].pow:'Hors jeu, tu regardes la suite')+bag(p)+(g.msg?`<p style="font-size:20px">${g.msg}</p>`:'')+(g.wait.length?`<p>On attend ${g.wait.join(', ')}.</p>`:''));
