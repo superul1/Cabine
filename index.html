@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dernière cabine</title>
+<meta name="claude:search" content="Jeu de société numérique original en français : 3 à 6 naufragés d'un refuge de montagne réparent un téléphérique avant l'avalanche, mais il n'y a pas forcément de place pour tous. Survie semi-coopérative avec dés, pêche, dons secrets, votes et objectifs cachés, contre des bots, en passant l'écran, ou en ligne avec un téléphone par joueur et un code de partie. Style affiche de ski rétro, prune, corail et rouge.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Karla:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light;--bg:#35193b;--deep:#26102c;--paper:#fff3e6;--ink:#2d1433;--soft:#725a72;--red:#d42c25;--ice:#a8dfe0;--line:#e3cdbd;--coral:#f4977a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--paper);font:16px/1.45 Karla,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Bowlby One",Impact,sans-serif;font-weight:400;line-height:1.08;margin:0}
+button{font:800 16px/1.2 Karla,system-ui,sans-serif;min-height:46px;padding:9px 14px;border:0;border-radius:10px;background:var(--ink);color:#fff3e6;cursor:pointer}
+button:focus-visible{outline:3px solid #2a8f96;outline-offset:2px}
+button:disabled{opacity:.4;cursor:default}
+button.go{background:var(--red);color:#fff}
+button.alt{background:#f3dccb;color:var(--ink)}
+p{margin:0 0 10px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{display:flex;align-items:center;gap:8px;padding:10px 16px;max-width:1240px;margin:auto}
+header h1{font-size:21px;flex:1}
+header button{background:#543059;min-height:44px;font-size:15px;padding:8px 12px}
+#scene{position:relative;background:#f4977a;overflow:hidden}
+#scene svg{display:block;width:100%;height:clamp(210px,38vw,400px)}
+#sky2{transition:opacity 1s}
+#cab{transition:transform 4s ease-in}
+#cab.off{transform:translate(620px,-215px)}
+#snow circle{animation:fall 7s linear infinite}
+@keyframes fall{to{transform:translate(-60px,440px)}}
+#wx{position:absolute;left:16px;top:12px;background:var(--paper);color:var(--ink);padding:7px 12px;border-radius:10px;max-width:min(300px,62%);font-size:14px;line-height:1.3}
+#wx b{display:block;font-size:16px}
+#stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--red);color:#fff;text-align:center}
+#stats div{padding:8px 4px;font-size:14px;line-height:1.2}
+#stats b{display:block;font:400 21px/1.2 "Bowlby One",Impact,sans-serif}
+main{max-width:1240px;margin:auto;padding:14px 16px 40px;display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){main{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);align-items:start}#panel{grid-row:span 2}}
+#crew{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:6px}
+@media(max-width:859px){#crew{order:-1;gap:4px;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}.pl b{font-size:13px}}
+.pl{background:#4a2750;border-radius:10px;padding:6px 3px;text-align:center;font-size:14px;line-height:1.2;position:relative;border:2px solid transparent}
+.pl.on{border-color:var(--ice);background:#66406b}
+.pl.dead{opacity:.42}
+.pl svg{width:48px;height:48px;display:block;margin:auto}
+.pl b{display:block;font-size:14px;overflow:hidden;text-overflow:ellipsis}
+.nk{display:block;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ice)}
+.fr{display:flex;justify-content:center;gap:3px;margin-top:4px}
+.fr i{width:9px;height:9px;border-radius:50%;border:1.5px solid var(--ice)}
+.fr i.f{background:var(--ice)}
+</style>
+<header><h1>Dernière cabine</h1><button id="speed" aria-pressed="false">Rapide</button><button id="brules">Règles</button></header>
+<div id="scene">
+<svg viewBox="0 0 800 400" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Un refuge enneigé et une cabine de téléphérique rouge face aux montagnes">
+<defs><linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e2645f"/><stop offset="1" stop-color="#fbd0a0"/></linearGradient><linearGradient id="g2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b3a6b"/><stop offset="1" stop-color="#c58ba0"/></linearGradient></defs>
+<rect width="800" height="400" fill="url(#g1)"/><circle cx="250" cy="205" r="48" fill="#fff0c9"/>
+<rect id="sky2" width="800" height="400" fill="url(#g2)" opacity="0"/>
+<path d="M0 270 90 175 150 220 260 120 350 215 430 160 540 250 640 150 800 260V400H0Z" fill="#c9708a"/>
+<path d="M260 120 215 161 245 172 262 155 285 178 303 165ZM640 150 598 188 628 186 645 205 662 180 688 183Z" fill="#ffe3d3"/>
+<path d="M0 330 130 250 220 295 380 200 500 290 600 235 800 330V400H0Z" fill="#84436f"/>
+<path d="M380 200 325 232 362 240 385 225 402 250 428 236Z" fill="#fff3e6"/>
+<path d="M0 345Q160 290 330 335T800 300V400H0Z" fill="#fff3e6"/><path d="M0 372Q220 330 420 366T800 335V400H0Z" fill="#e9c9cf"/>
+<g fill="#4a2750"><path id="pyl" d="M742 95h16l12 235h-40Z"/><path d="M722 92h56v9h-56Z"/></g>
+<path d="M178 268 750 92 800 80" stroke="#b08a9c" stroke-width="2" stroke-dasharray="5 6" fill="none"/>
+<path id="cable" d="M178 268 750 92 800 80" stroke="#2d1433" stroke-width="4" fill="none" pathLength="100" stroke-dasharray="0 100"/>
+<g fill="#4a2750"><path d="M430 352l18-52 18 52ZM434 330l14-44 14 44Z"/><path d="M640 336l22-62 22 62ZM645 310l17-50 17 50Z"/><path d="M590 342l15-42 15 42Z"/></g>
+<g id="cab"><path d="M233 252 233 270" stroke="#2d1433" stroke-width="5"/><rect x="190" y="268" width="88" height="56" rx="12" fill="#d42c25"/><path d="M190 304h88v8a12 12 0 0 1-12 12h-64a12 12 0 0 1-12-12Z" fill="#9c1a22"/><rect x="198" y="276" width="72" height="25" rx="5" fill="#fff0c9"/><g id="seats"></g></g>
+<g><path d="M52 268h112v78H52Z" fill="#8c3f3d"/><path d="M128 268h36v78h-36Z" fill="#6a2c3a"/><path d="M132 212h16v36h-16Z" fill="#4a2750"/><path d="M36 274 108 214 180 274Z" fill="#fff3e6"/><path d="M108 214 180 274h-20L108 230Z" fill="#e9c9cf"/><rect x="68" y="288" width="26" height="24" fill="#ffd77f"/><path d="M81 288v24M68 300h26" stroke="#6a2c3a" stroke-width="3"/><rect x="104" y="298" width="22" height="48" fill="#4a2030"/></g>
+<g id="smoke" fill="#fff3e6" opacity=".8"></g><g id="snow" fill="#fff"></g>
+</svg><div id="wx"></div></div>
+<div id="stats"></div>
+<style>
+#panel{background:var(--paper);color:var(--ink);border-radius:16px;padding:16px;min-height:300px}
+#panel h2{font-size:23px;margin-bottom:8px}
+#panel h3{font-size:16px;margin:14px 0 6px}
+.who{display:flex;align-items:center;gap:10px;margin-bottom:10px}.who svg{width:62px;height:62px;flex:none}.who h2{margin:0!important}.who span{color:var(--soft);font-size:15px}
+.bag{display:flex;flex-wrap:wrap;gap:6px 14px;background:#f8e2d2;border-radius:10px;padding:9px 12px;font-size:15px;margin-bottom:12px}
+.bag em{flex-basis:100%;font-style:normal}
+.acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(142px,1fr));gap:8px}
+.acts button{text-align:left;display:flex;flex-direction:column;justify-content:center}
+.acts small{font-weight:400;font-size:14px;margin-top:2px;opacity:.95}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.row button{flex:1 1 130px}
+.dice{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.die{width:52px;height:52px;border-radius:10px;background:#fff;border:2px solid var(--ink);padding:5px}
+.die.v{background:var(--ice)}
+.lake{display:grid;grid-template-columns:repeat(4,minmax(0,72px));gap:7px;background:var(--ice);padding:12px;border-radius:14px;justify-content:center}
+.lake button{aspect-ratio:1;padding:4px;background:#e9fbfb;color:var(--ink);font-size:14px}
+.lake button.op{background:#2b7680;color:#fff;opacity:1}.lake button.cr{background:var(--red);color:#fff;opacity:1}
+.step{display:flex;align-items:center;gap:10px;margin:8px 0}.step span{flex:1}.step output{font:400 22px "Bowlby One",Impact,sans-serif;width:34px;text-align:center}.step button{width:48px}
+.items{display:grid;gap:6px}.items button{text-align:left;font-weight:600;font-size:15px}
+.vote{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:8px}.vote button{background:#f3dccb;color:var(--ink);padding:8px 4px}.vote svg{width:58px;height:58px;display:block;margin:auto}
+.net{display:grid;gap:8px;margin:0 0 16px;padding:14px;background:var(--ice);border-radius:12px}.net p{margin:0}.net .row{margin:0}
+label{display:block;font-weight:800;margin:10px 0 4px}input{font:16px Karla,system-ui,sans-serif;width:100%;min-height:48px;padding:8px 12px;border:2px solid var(--ink);border-radius:10px;background:#fff;color:var(--ink)}input:focus-visible{outline:3px solid #2a8f96}
+.code{font:400 40px/1.1 "Bowlby One",Impact,sans-serif;letter-spacing:.08em;color:var(--red);margin:6px 0}#qr svg{width:170px;height:170px;display:block;margin:8px 0}
+.res{list-style:none;padding:0;margin:0 0 10px}.res li{padding:6px 0;border-bottom:1px solid var(--line)}
+#log{background:var(--deep);border-radius:16px;padding:12px 16px}
+#log h3{font-size:16px;margin-bottom:6px}
+#lines{max-height:250px;overflow:auto;font-size:15px}#lines p{margin:0;padding:5px 0;border-bottom:1px solid #4a2750}#lines p.day{color:var(--coral);font-weight:800}
+.setup{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px}
+.setup button{background:#f3dccb;color:var(--ink);text-align:center;font-weight:600;font-size:14px;padding:10px 6px}.setup svg{width:70px;height:70px;display:block;margin:auto}.setup b{font-size:17px;display:block}
+.setup button.off{opacity:.55}.setup i{display:block;font-style:normal;font-weight:800;border-radius:6px;margin:7px auto 0;padding:3px 8px;width:max-content;background:#fff}.setup .h i{background:var(--red);color:#fff}
+dialog{border:0;border-radius:16px;background:var(--paper);color:var(--ink);max-width:640px;width:calc(100% - 32px);max-height:86vh;overflow:auto;padding:20px}dialog::backdrop{background:#26102ccc}dialog h3{margin:14px 0 4px;font-size:17px}
+</style>
+<main><section id="panel" aria-live="polite"></section><section id="crew" aria-label="Équipe"></section><section id="log"><h3>Journal du refuge</h3><div id="lines"></div></section></main>
+<dialog id="rules"><h2>Règles</h2>
+<p>Une coulée a coupé le refuge du monde. Avant la grande avalanche du soir du jour 8, il faut réparer le téléphérique et partir. Être à bord, c'est gagner. Rien n'oblige à embarquer tout le monde.</p>
+<h3>Le matin</h3><p>La météo du jour tombe. Puis chacun fait une action :</p>
+<p><b>Forêt</b> : lance 3 dés autant de fois que tu veux et cumule les bûches. À 3 vents (2 par blizzard), tu perds la récolte et prends une gelure.<br><b>Lac</b> : perce jusqu'à 4 trous. Une fissure fait perdre la pêche et donne une gelure. Les trous restent ouverts toute la journée.<br><b>Atelier</b> : avance le câble ou installe un siège. Une bûche dépensée donne un cran de plus.<br><b>Grenier</b> : pioche un objet, à jouer pendant ton tour.<br><b>Repos</b> : soigne une gelure.</p>
+<h3>Le soir</h3><p>Ce que tu récoltes est à toi. Chacun glisse en secret bûches et vivres dans la caisse commune : seul le total est révélé. Il faut un vivre par personne et assez de bûches pour le poêle. S'il en manque, l'équipe vote : les plus visés prennent une gelure (une victime par tranche de 2 ressources manquantes). À 3 gelures, on est éliminé.</p>
+<h3>Le départ</h3><p>Quand le câble est complet et qu'il y a au moins un siège, le groupe vote chaque soir pour partir, à la majorité stricte. S'il manque des sièges, un dernier vote décide qui reste. Le soir du jour 8, le départ est forcé. Sans câble, tout le monde perd.</p>
+<h3>Les secrets</h3><p>Chaque joueur a un objectif caché. Embarquer et le réussir donne une victoire éclatante.</p>
+<h3>Un téléphone par joueur</h3><p>Une personne crée la partie, les autres la rejoignent avec le code. Dons et votes se font en même temps, chacun sur son écran. La page de l’hôte doit rester ouverte et allumée. Si quelqu’un part, un bot peut prendre sa place, et on peut entrer en cours de partie à la place d’un bot.</p><div class="row"><button class="go" id="closer">Compris</button></div></dialog>
+<script>
+{
+/*ENGINE*/
+const CH=[
+{n:'Odile',job:'ancienne guide',pow:'En forêt, supporte 1 vent de plus',skin:'#f0c3a0',coat:'#d42c25',hair:'#e8e3e6',hat:0},
+{n:'Yanis',job:'pisteur',pow:'Au lac, ignore sa première fissure de la partie',skin:'#b87a54',coat:'#2b7680',hair:'#2d1433',hat:1},
+{n:'Gus',job:'cuisinier',pow:'+1 vivre à chaque pêche réussie',skin:'#f5cdb0',coat:'#fff3e6',hair:'#b5502c',hat:2},
+{n:'Maud',job:'mécanicienne',pow:"À l'atelier, le cran bonus est gratuit une fois sur deux",skin:'#8a5238',coat:'#e58a2e',hair:'#2d1433',hat:3},
+{n:'Théodore',job:'notaire',pow:'Épargné en cas d’égalité dans un vote',skin:'#f3c9ad',coat:'#4a2750',hair:'#6b4a3a',hat:4},
+{n:'Solveig',job:'géologue',pow:'Au grenier, pioche 2 objets',skin:'#f7d6bd',coat:'#7d9c4a',hair:'#e8b04f',hat:5}];
+const WX=[
+{n:'Éclaircie',t:'Le poêle demande 1 bûche de moins.',l:-1},
+{n:'Neige fine',t:'Rien de spécial, profitez-en.',l:0},
+{n:'Blizzard',t:'Forêt : 2 vents suffisent. Poêle : +1 bûche.',l:1,bz:1},
+{n:'Grand froid',t:'Poêle : +2 bûches. Lac : une fissure de moins.',l:2,c:-1},
+{n:'Redoux',t:'Poêle : -1 bûche. Lac : une fissure de plus.',l:-1,c:1},
+{n:'Brouillard',t:'Au grenier, on pioche 1 objet de plus.',l:0,fog:1}];
+const IT={
+thermos:{n:'Thermos',t:'Soigne 1 de tes gelures',q:3},
+fagot:{n:'Fagot sec',t:'+3 bûches pour toi',q:3},
+conserve:{n:'Conserves',t:'+3 vivres pour toi',q:3},
+boulons:{n:'Boîte de boulons',t:'+1 cran de câble',q:3},
+planches:{n:'Banc pliant',t:'+1 siège',q:3},
+jumelles:{n:'Jumelles',t:'Regarde le sac et le secret de quelqu’un',q:2,tg:1},
+main:{n:'Main leste',t:'Vole jusqu’à 2 ressources à quelqu’un',q:3,tg:1},
+porte:{n:'Porte-voix',t:'Ton prochain vote compte double',q:3},
+alibi:{n:'Alibi en béton',t:'On ne peut pas te désigner au prochain vote',q:3},
+billet:{n:'Billet première classe',t:'Garde-le : place garantie au départ',q:1,pas:1}};
+const DAYS=8,rnd=n=>Math.floor(Math.random()*n),R=Math.random,pick=a=>a[rnd(a.length)],
+sum=(a,f)=>a.reduce((s,x)=>s+f(x),0),shuf=a=>{for(let i=a.length;i>1;){const j=rnd(i--);[a[i],a[j]]=[a[j],a[i]]}return a};
+const nm=p=>CH[p.c].n,pl=(n,w)=>n+' '+w+(n>1?'s':'');
+let S=null;
+function newGame(seats){ // seats: [{c,human}]
+ const n=seats.length;
+ S={day:0,n,need:n==3?10:3*n+3,cable:0,seats:0,potF:2,potL:1,first:rnd(n),log:[],wx:0,lake:[],over:null,
+ deck:shuf(Object.keys(IT).flatMap(k=>Array(IT[k].q).fill(k))),
+ wlist:[1,...shuf([0,2,3,4,5,1]),2],
+ P:seats.map((s,i)=>({i,c:s.c,human:s.human,uid:s.uid||null,nick:s.nick||'',food:1,log:1,frost:0,items:[],alive:true,gen:.35+R()*.6,sus:Array(n).fill(0),skill:false}))};
+ const sec=shuf(['rancune','heros','ecureuil','presse','collec','intact']);
+ S.P.forEach((p,i)=>{p.sec=sec[i];if(p.sec=='rancune'){p.tgt=pick(S.P.filter(q=>q!=p)).i;p.sus[p.tgt]=2}});
+}
+const secT=p=>({rancune:p.sec=='rancune'?`Rancune : ${nm(S.P[p.tgt])} ne doit pas embarquer`:'',heros:'Héros : personne ne reste derrière',ecureuil:'Écureuil : garder au moins 4 ressources au départ',presse:'Pressé : partir au plus tard le jour 6',collec:'Collectionneur : garder 2 objets au départ',intact:'Intact : partir sans aucune gelure'})[p.sec];
+const secOK=(p,ab)=>({rancune:()=>!ab.includes(S.P[p.tgt]),heros:()=>ab.length==S.n,ecureuil:()=>p.food+p.log>=4,presse:()=>S.day<=6,collec:()=>p.items.length>=2,intact:()=>!p.frost})[p.sec]();
+const gather=async(l,f)=>{if(S.net)return Promise.all(l.map(f));const o=[];for(const p of l)o.push(await f(p));return o};
+const live=()=>S.P.filter(p=>p.alive),needL=()=>Math.max(1,Math.ceil(live().length/2)+WX[S.wx].l),ready=()=>S.cable>=S.need;
+let UI=null; // {say,ask,show}
+const say=(t,p,k)=>{S.log.unshift({t,k});if(S.log.length>120)S.log.pop();return UI.say(t,p)};
+async function frost(p,why){
+ p.frost++;await say(`${nm(p)} prend une gelure${why?' ('+why+')':''}.`,p);
+ if(p.frost>=3){p.alive=false;S.potF+=p.food;S.potL+=p.log;p.food=p.log=0;S.deck.push(...p.items);p.items=[];shuf(S.deck);await say(`${nm(p)} est hors jeu. Ses provisions vont à la réserve.`,p)}
+}
+const D=[1,1,2,0,'v','v'];
+async function forest(p){
+ const lim=(WX[S.wx].bz?2:3)+(p.c==0?1:0);let v=0,h=0,all=[];
+ for(;;){
+  const r=[0,0,0].map(()=>pick(D));all.push(...r);r.forEach(x=>x=='v'?v++:h+=x);
+  if(v>=lim){if(p.human)await UI.ask(p,'forest',{all,v,h,lim,bust:1});await say(`${nm(p)} s'entête en forêt et revient les mains vides.`,p);return frost(p,'vent')}
+  const go=p.human?await UI.ask(p,'forest',{all,v,h,lim})=='go':(lim-v>=3&&h<6)||(h<2&&lim-v>1);
+  if(!go)break;
+ }
+ p.log+=h;await say(`${nm(p)} rapporte ${pl(h,'bûche')}.`,p);
+}
+async function lake(p){
+ let h=0,k=0,msg='';
+ while(k<4){
+  const cl=S.lake.filter(t=>!t.o),cr=cl.filter(t=>t.v=='x').length;
+  if(!cl.length)break;
+  let i;
+  if(p.human){i=await UI.ask(p,'lake',{h,k,msg});if(i=='stop')break;i=+i}
+  else{const g=sum(cl,t=>t.v=='x'?0:t.v)/cl.length,q=p.c==1&&!p.skill?0:cr/cl.length;if(k&&g<q*(h+1.8))break;i=S.lake.indexOf(pick(cl))}
+  const t=S.lake[i];if(!t||t.o)continue;t.o=1;k++;
+  if(t.v=='x'){
+   if(p.c==1&&!p.skill){p.skill=true;msg='La glace craque, mais Yanis s’écarte à temps.';await say(msg,p);continue}
+   if(p.human)await UI.ask(p,'lake',{h,k,bust:1});
+   await say(`La glace cède sous ${nm(p)}. Pêche perdue.`,p);return frost(p,'bain glacé')}
+  h+=t.v;msg=t.v?`+${pl(t.v,'vivre')}`:'Rien dans ce trou.';
+ }
+ if(p.human&&k>=4)await UI.ask(p,'lake',{h,k,msg,end:1});
+ if(h&&p.c==2)h++;
+ p.food+=h;await say(`${nm(p)} pêche ${pl(h,'vivre')}.`,p);
+}
+async function work(p){
+ let w,pay;
+ if(p.human){const a=await UI.ask(p,'work');if(!/^[cs]:[01]$/.test(a))return false;[w,pay]=a.split(':');pay=+pay}
+ else{const cl=S.need-S.cable,sl=live().length-S.seats;w=cl<=0?'s':sl<=0?'c':S.cable/S.need<=S.seats/live().length+(p.gen>.6?0:.25)?'c':'s';pay=p.log>=2||(p.log&&S.day>5)?1:0}
+ let g=1;const free=p.c==3&&R()<.5;if(free)g=2;else if(pay&&p.log){p.log--;g=2}
+ if(w=='c'){const b=S.cable;S.cable=Math.min(S.need,S.cable+g);g=S.cable-b}else{const b=S.seats;S.seats=Math.min(S.n,S.seats+g);g=S.seats-b}
+ await say(`${nm(p)} ${w=='c'?'répare le câble':'installe des sièges'} (+${g})${free?', bonus gratuit':''}.`,p);
+}
+async function attic(p){
+ let k=1+(p.c==5?1:0)+(WX[S.wx].fog?1:0),got=[];while(k--&&S.deck.length){const x=S.deck.pop();p.items.push(x);got.push(x)}
+ if(p.human&&got.length)await UI.ask(p,'got',{got});
+ await say(`${nm(p)} fouille le grenier (${pl(got.length,'objet')}).`,p);
+}
+async function useItem(p,k,t){
+ p.items.splice(p.items.indexOf(k),1);S.deck.unshift(k);
+ if(k=='thermos')p.frost=Math.max(0,p.frost-1);
+ if(k=='fagot')p.log+=3;if(k=='conserve')p.food+=3;
+ if(k=='boulons')S.cable=Math.min(S.need,S.cable+1);if(k=='planches')S.seats=Math.min(S.n,S.seats+1);
+ if(k=='porte')p.dbl=true;if(k=='alibi')p.lock=true;
+ if(k=='main'){let g=0;for(;g<2&&t.food+t.log;g++){const f=t.food>=t.log?'food':'log';t[f]--;p[f]++}t.sus[p.i]+=2;await say(`${nm(p)} fouille le sac de ${nm(t)} et repart avec ${pl(g,'ressource')}.`,p)}
+ else await say(`${nm(p)} utilise : ${IT[k].n}${t?' sur '+nm(t):''}.`,p);
+ if(k=='jumelles'){if(p.human)await UI.ask(p,'peek',{t});else if(t.food+t.log>4)p.sus[t.i]+=2}
+}
+function botItems(p){
+ const others=live().filter(q=>q!=p),keep=p.sec=='collec'?2:0;
+ if(!others.length||p.items.filter(k=>k!='billet').length<=keep)return null;
+ for(const k of p.items){
+  if(k=='thermos'&&p.frost)return[k];
+  if(k=='fagot'||k=='conserve')return[k];
+  if(k=='boulons'&&!ready())return[k];if(k=='planches'&&S.seats<live().length)return[k];
+  if(k=='main'&&(p.gen<.6||p.food+p.log<1))return[k,others.sort((a,b)=>p.sus[b.i]-p.sus[a.i])[0]];
+  if(k=='jumelles')return[k,pick(others)];
+  if((k=='alibi'&&!p.lock||k=='porte'&&!p.dbl)&&(ready()||S.day>4||p.frost==2))return[k]}
+ return null;
+}
+function botAct(p){
+ const a=live().length,gf=a-S.potF-sum(live(),q=>q.food),gl=needL()-S.potL-sum(live(),q=>q.log),wl=S.need-S.cable+Math.max(0,a-S.seats),left=DAYS-S.day+1,open=S.lake.filter(t=>!t.o);
+ const s={lake:open.length<4?-9:1.6+gf*.8+(p.c==2?1:0),forest:1.6+gl*.8+(p.c==0?1:0)-(WX[S.wx].bz&&p.c?1.5:0),work:wl<=0?-9:2.4+wl/left*.9+(p.c==3?1:0),attic:2+(p.c==5?1:0)+(WX[S.wx].fog?.8:0)+(p.gen<.5?.6:0),rest:p.frost==2?7:p.frost?2:-5};
+ if(!ready()&&S.day==DAYS)s.work+=6;
+ let b='rest',m=-99;for(const k in s){const v=s[k]+R()*1.6;if(v>m){m=v;b=k}}return b;
+}
+async function turn(p){
+ let x;
+ if(!p.human)while((x=botItems(p)))await useItem(p,...x);
+ for(;;){
+  let a=p.human?await UI.ask(p,'act'):botAct(p);
+  if(a.startsWith('item:')){const k=a.slice(5);let t;if(!p.items.includes(k)||IT[k].pas)continue;if(IT[k].tg){const r=await UI.ask(p,'target',{k});if(r=='back')continue;t=S.P[+r];if(!t||t==p||!t.alive)continue}await useItem(p,k,t);continue}
+  if(a=='forest')await forest(p);else if(a=='lake')await lake(p);else if(a=='attic')await attic(p);
+  else if(a=='rest'){p.frost=Math.max(0,p.frost-1);await say(`${nm(p)} se repose près du poêle.`,p)}
+  else if(await work(p)===false)continue;
+  return;
+ }
+}
+async function vote(k,title,final){
+ const L=live();let el=L.filter(p=>!p.lock&&!(final&&p.items.includes('billet')));
+ if(el.length<k)el=[...el,...shuf(L.filter(p=>!el.includes(p)&&!p.items.includes('billet')))].slice(0,Math.max(k,el.length));
+ const tl=Array(S.n).fill(0),bal=[];
+ const ch=await gather(L,async p=>{
+  const o=el.filter(q=>q!=p);if(!o.length)return null;
+  const x=p.human?await UI.ask(p,'vote',{o,title,k}):0;
+  return p.human?o.find(q=>q.i==+x)||o[0]:o.map(q=>[p.sus[q.i]+R()*2.2+(final&&p.sec=='rancune'&&p.tgt==q.i?3:0),q]).sort((a,b)=>b[0]-a[0])[0][1]});
+ L.forEach((p,j)=>{const t=ch[j];if(!t)return;
+  tl[t.i]+=p.dbl?2:1;bal.push([p,t,p.dbl]);
+ });
+ bal.forEach(([p,t])=>t.sus[p.i]+=.9);
+ L.forEach(p=>{p.dbl=false;p.lock=false});
+ const out=shuf([...el]).sort((a,b)=>tl[b.i]-tl[a.i]||(a.c==4)-(b.c==4)).slice(0,k);
+ bal.forEach(([p,t,d])=>S.log.unshift({t:`${nm(p)} désigne ${nm(t)}${d?' (compte double)':''}.`}));
+ await UI.show('Résultat du vote',bal.map(([p,t,d])=>`${nm(p)} désigne <b>${nm(t)}</b>${d?' (double)':''}`),(out.length>1?'Désignés : ':'Désigné : ')+out.map(nm).join(', '));
+ return out;
+}
+async function supper(){
+ const L=live(),nF=L.length,nL=needL();let sF=0,sL=0;
+ const gifts=await gather(L,async p=>{
+  let f,l;
+  if(p.human){const a=await UI.ask(p,'give',{nF,nL});[f,l]=a.split(':').map(Number)}
+  else{const g=(have,need,pot)=>{const gap=Math.max(0,need-pot),sh=Math.ceil(gap/L.length);let v=R()<p.gen+.15?sh+(have>sh+2&&R()<p.gen?Math.min(2,have-sh-1):0):Math.max(0,sh-1);if(p.sec=='ecureuil'&&S.day>4)v=Math.min(v,sh);return Math.min(have,v)};f=g(p.food,nF,S.potF);l=g(p.log,nL,S.potL)}
+  return[f,l]});
+ L.forEach((p,j)=>{let[f,l]=gifts[j];
+  f=Math.min(p.food,Math.max(0,f|0));l=Math.min(p.log,Math.max(0,l|0));p.food-=f;p.log-=l;sF+=f;sL+=l;
+ });
+ S.potF+=sF;S.potL+=sL;
+ const mF=Math.max(0,nF-S.potF),mL=Math.max(0,nL-S.potL),m=mF+mL;
+ S.potF=Math.max(0,S.potF-nF);S.potL=Math.max(0,S.potL-nL);
+ S.log.unshift({t:`Caisse du soir : ${pl(sF,'vivre')} et ${pl(sL,'bûche')}${m?`, il manque ${m}`:', tout le monde passe la nuit'}.`});
+ await UI.show('On ouvre la caisse',[`Dons secrets : <b>${pl(sF,'vivre')}</b> et <b>${pl(sL,'bûche')}</b>`,`Besoin : ${pl(nF,'vivre')} et ${pl(nL,'bûche')}`],m?`Il manque ${pl(mF,'vivre')} et ${pl(mL,'bûche')}. Quelqu’un va le payer.`:'Le compte est bon. Nuit tranquille.');
+ if(m){L.forEach(p=>L.forEach(q=>{if(p!=q&&R()<.4)p.sus[q.i]+=R()*.8}));const k=Math.min(L.length,Math.ceil(m/2));for(const p of await vote(k,'Qui passe la nuit près de la porte ?'))await frost(p,'nuit dehors')}
+}
+async function depart(){
+ if(!ready()||!S.seats)return false;
+ const L=live(),last=S.day==DAYS;
+ if(!last&&L.length>1){
+  const v=await gather(L,async p=>[p,p.human?await UI.ask(p,'leave')=='yes':S.seats>=L.length||p.items.includes('billet')||(p.sec=='presse'&&S.day==6)||(p.sec!='heros'&&S.day>=6&&R()<.6-p.gen*.3)]);
+  const y=v.filter(a=>a[1]).length,ok=y>L.length/2;
+  S.log.unshift({t:`Vote de départ : ${y} pour, ${L.length-y} contre.`});
+  await UI.show('Faut-il partir ce soir ?',v.map(([p,a])=>`${nm(p)} : <b>${a?'oui':'non'}</b>`),ok?'La cabine part.':'On attend encore.');
+  if(!ok)return false;
+ }
+ let ab=L;const k=L.length-S.seats;
+ if(k>0){const out=await vote(k,'Pas assez de sièges. Qui reste à quai ?',1);ab=L.filter(p=>!out.includes(p))}
+ end(ab);return true;
+}
+function end(ab){S.over={ab:ab.map(p=>p.i),win:ab.filter(p=>secOK(p,ab)).map(p=>p.i)}}
+async function run(resume){
+ while(!S.over){
+  if(!resume){S.day++;S.first=(S.first+1)%S.n;S.wx=S.wlist[S.day-1];
+   const c=2+(WX[S.wx].c||0);S.lake=shuf([...Array(c).fill('x'),1,1,1,1,1,2,2,2,...Array(4-c).fill(0)]).map(v=>({v}));
+   S.log.unshift({t:`Jour ${S.day} : ${WX[S.wx].n}`,k:'day'})}
+  resume=false;UI.save&&UI.save();
+  await UI.show(`Jour ${S.day} : ${WX[S.wx].n}`,[WX[S.wx].t,`Ce soir, il faudra ${pl(live().length,'vivre')} et ${pl(needL(),'bûche')}.`],S.day==DAYS?'Dernier jour : la cabine part ce soir ou jamais.':'');
+  for(let i=0;i<S.n;i++){const p=S.P[(S.first+i)%S.n];if(p.alive){S.cur=p.i;await turn(p)}}
+  S.cur=-1;
+  if(!live().length){end([]);break}
+  if(await depart())break;
+  if(S.day==DAYS){end([]);break}
+  await supper();if(!live().length)end([]);
+ }
+ return S.over;
+}
+// réponse automatique quand un bot remplace un joueur absent
+function auto(p,k,o){
+ if(k=='act')return botAct(p);if(k=='forest'||k=='lake')return'stop';
+ if(k=='work')return(S.seats>=live().length&&!ready()?'c':ready()?'s':S.seats?'c':'s')+':0';
+ if(k=='target')return'back';if(k=='vote')return''+pick(o.o).i;
+ if(k=='leave')return S.seats>=live().length?'yes':'no';
+ if(k=='give')return Math.ceil(Math.max(0,o.nF-S.potF)/live().length)+':'+Math.ceil(Math.max(0,o.nL-S.potL)/live().length);
+ return'ok'}
+/*END*/
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+const HAT=[
+'<path d="M24 38Q26 14 50 14T76 38Z" fill="#fff3e6"/><path d="M22 34h56v9H22Z" fill="#d42c25"/><circle cx="50" cy="13" r="7" fill="#d42c25"/>',
+'<path d="M24 40Q24 15 50 15T76 40Z" fill="#a8dfe0"/><rect x="26" y="32" width="48" height="13" rx="6" fill="#2d1433"/><path d="M32 36h14" stroke="#a8dfe0" stroke-width="3"/>',
+'<path d="M30 36h40v-9q12-4 5-13-6-7-13-2-12-10-24 0-8-5-13 2-6 9 5 13Z" fill="#fff"/><path d="M30 30h40v7H30Z" fill="#e9c9cf"/>',
+'<path d="M24 38Q24 16 50 16T76 38Z" fill="#ffd05e"/><path d="M20 36h60v6H20Z" fill="#dba52c"/><circle cx="50" cy="27" r="6" fill="#fff"/>',
+'<path d="M31 34V10h38v24Z" fill="#2d1433"/><path d="M20 33h60v6H20Z" fill="#2d1433"/><path d="M31 26h38v7H31Z" fill="#d42c25"/>',
+'<path d="M23 42Q22 16 50 16T77 42l-8-4H31Z" fill="#7d4a78"/><path d="M23 40v18l7-4V38ZM77 40v18l-7-4V38Z" fill="#fff3e6"/>'];
+const face=c=>{const h=CH[c];return`<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="49" fill="#f4977a"/><path d="M12 99Q16 72 50 72T88 99Q50 104 12 99Z" fill="${h.coat}"/><path d="M50 72Q84 72 88 99q-14 3-28 2Z" fill="#2d1433" opacity=".18"/><path d="M26 40Q22 66 30 70h40Q78 66 74 40Z" fill="${h.hair}"/><path d="M30 38h40v20Q68 77 50 77T30 58Z" fill="${h.skin}"/><path d="M60 38h10v20Q68 77 50 77 62 66 60 38Z" fill="#7a2f3a" opacity=".2"/><circle cx="42" cy="53" r="3" fill="#2d1433"/><circle cx="59" cy="53" r="3" fill="#2d1433"/>${c==4?'<g fill="none" stroke="#2d1433" stroke-width="2"><circle cx="42" cy="53" r="7"/><circle cx="59" cy="53" r="7"/><path d="M49 53h3"/></g><path d="M40 65q10-7 21 0-11 4-21 0Z" fill="#6b4a3a"/>':c==2?'<path d="M31 58q4 21 19 21t20-21q-8 6-20 5-12 1-19-5Z" fill="#b5502c"/><path d="M44 68h12" stroke="#fff" stroke-width="3"/>':'<path d="M44 66q6 5 13 0" fill="none" stroke="#2d1433" stroke-width="2.5" stroke-linecap="round"/>'}${HAT[h.hat]}</svg>`};
+const DIE={v:'<path d="M4 14h22q8 0 8-6t-7-5M4 22h30M4 30h18q7 0 7 5" fill="none" stroke="#2d1433" stroke-width="4" stroke-linecap="round"/>',0:'<path d="M12 12l14 14M26 12L12 26" stroke="#c9b5c4" stroke-width="4"/>',1:'<g transform="translate(0 0)"><rect x="4" y="13" width="30" height="12" rx="6" fill="#8c3f3d"/><circle cx="29" cy="19" r="4" fill="#fbd0a0"/></g>',2:'<rect x="4" y="5" width="30" height="12" rx="6" fill="#8c3f3d"/><circle cx="29" cy="11" r="4" fill="#fbd0a0"/><rect x="4" y="21" width="30" height="12" rx="6" fill="#8c3f3d"/><circle cx="29" cy="27" r="4" fill="#fbd0a0"/>'};
+const die=x=>`<div class="die${x=='v'?' v':''}" role="img" aria-label="${x=='v'?'vent':pl(x,'bûche')}"><svg viewBox="0 0 38 38">${DIE[x]}</svg></div>`;
+let tok=0,fast=false,viewer=-1,res=null,wait=null;
+let conf=[1,2,2,2,2,0];
+const never=new Promise(()=>{});
+const btn=(v,t,c='')=>`<button data-v="${v}" class="${c}">${t}</button>`;
+function draw(){
+ const w=S?WX[S.wx]:null;
+ $('wx').innerHTML=S&&S.day?`<b>Jour ${S.day} sur ${DAYS}, ${w.n.toLowerCase()}</b>${w.t}`:'<b>Il n’y aura peut-être pas de place pour tous</b>';
+ $('sky2').style.opacity=S&&(w.bz||w.l==2||w.fog)?1:0;
+ $('stats').innerHTML=S?[[S.cable+'/'+S.need,'câble'],[S.seats+'/'+S.n,'sièges'],[S.potF,'vivres en réserve'],[S.potL,'bûches en réserve']].map(a=>`<div><b>${a[0]}</b>${a[1]}</div>`).join(''):'';
+ $('cable').setAttribute('stroke-dasharray',(S?S.cable/S.need*100:0)+' 100');
+ $('seats').innerHTML=Array.from({length:S?S.seats:0},(_,i)=>`<path d="M${202+i*11} 301v-9a4 4 0 0 1 8 0v9Z" fill="#4a2750"/>`).join('');
+ $('smoke').innerHTML=Array.from({length:S?Math.min(5,1+S.potL):2},(_,i)=>`<circle cx="${142+i*9}" cy="${200-i*19}" r="${8+i*3}"/>`).join('');
+ $('cab').classList.toggle('off',!!(S&&S.over&&S.over.ab.length));
+ $('crew').innerHTML=S?S.P.map(p=>`<div class="pl${S.cur==p.i?' on':''}${p.alive?'':' dead'}">${face(p.c)}<b>${nm(p)}</b>${S.net?`<span class="nk">${p.nick||'bot'}${p.off?' (absent)':''}</span>`:''}<div class="fr" role="img" aria-label="${pl(p.frost,'gelure')} sur 3">${[0,1,2].map(i=>`<i class="${i<p.frost?'f':''}"></i>`).join('')}</div></div>`).join(''):'';
+ $('lines').innerHTML=S?S.log.map(l=>`<p class="${l.k||''}">${esc(l.t)}</p>`).join(''):'<p>La partie n’a pas commencé.</p>';
+}
+$('snow').innerHTML=Array.from({length:34},(_,i)=>`<circle cx="${(i*137)%860}" cy="-10" r="${1.5+i%3}" style="animation-delay:-${(i*1.37)%7}s"/>`).join('');
+const put=h=>{$('panel').innerHTML=h;return new Promise(r=>{res=r})};
+$('panel').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b||b.disabled||!res)return;const r=res;res=null;r(b.dataset.v)});
+const who=(p,t)=>`<div class="who">${face(p.c)}<div><h2>${nm(p)}</h2><span>${t||CH[p.c].job}</span></div></div>`;
+const bag=p=>`<div class="bag"><span><b>${p.food}</b> vivre${p.food>1?'s':''}</span><span><b>${p.log}</b> bûche${p.log>1?'s':''}</span><span><b>${p.items.length}</b> objet${p.items.length>1?'s':''}</span><em>${secT(p)}</em></div>`;
+const V={
+act:p=>who(p,CH[p.c].pow)+bag(p)+`<div class="acts">${[['forest','Forêt','Lancer les dés, ramener des bûches'],['lake','Lac gelé',`Pêcher, ${S.lake.filter(t=>!t.o).length} trous restants`],['work','Atelier','Réparer câble ou sièges'],['attic','Grenier','Piocher un objet'],['rest','Repos','Soigner une gelure']].map(a=>`<button data-v="${a[0]}"${a[0]=='rest'&&!p.frost||a[0]=='lake'&&!S.lake.some(t=>!t.o)||a[0]=='work'&&ready()&&S.seats>=S.n?' disabled':''}>${a[1]}<small>${a[2]}</small></button>`).join('')}</div>`+(p.items.length?`<h3>Tes objets, à jouer avant l’action</h3><div class="items">${p.items.map(k=>`<button class="alt" data-v="item:${k}"${IT[k].pas?' disabled':''}><b>${IT[k].n}</b> : ${IT[k].t}</button>`).join('')}</div>`:''),
+forest:(p,o)=>who(p,'En forêt')+`<div class="dice">${o.all.map(die).join('')}</div><p><b>${pl(o.h,'bûche')}</b>, ${o.v} vent${o.v>1?'s':''} sur ${o.lim} avant la catastrophe.</p>`+(o.bust?`<p>Le vent t’emporte la récolte.</p><div class="row">${btn('ok','Rentrer gelé','go')}</div>`:`<div class="row">${btn('go','Relancer 3 dés','go')}${btn('stop','Rentrer avec '+pl(o.h,'bûche'))}</div>`),
+lake:(p,o)=>who(p,'Sur le lac gelé')+`<p>${o.msg||'Choisis où percer.'} Fissures encore cachées : <b>${S.crk??S.lake.filter(t=>!t.o&&t.v=='x').length}</b>. Trous percés : ${o.k} sur 4.</p><div class="lake">${S.lake.map((t,i)=>`<button data-v="${i}" class="${t.o?(t.v=='x'?'cr':'op'):''}"${t.o||o.bust||o.end?' disabled':''} aria-label="${t.o?(t.v=='x'?'fissure':pl(t.v,'vivre')):'trou '+(i+1)}">${t.o?(t.v=='x'?'Crac':t.v?'+'+t.v:'Vide'):''}</button>`).join('')}</div><div class="row">${o.bust?btn('ok','Plouf. Rentrer trempé','go'):o.end?btn('ok','Rentrer avec '+pl(o.h,'vivre'),'go'):btn('stop',o.k?'Rentrer avec '+pl(o.h,'vivre'):'Renoncer à pêcher')}</div>`,
+work:p=>who(p,'À l’atelier')+bag(p)+`<p>Câble ${S.cable}/${S.need}, sièges ${S.seats}/${S.n}. Une bûche dépensée donne +2 au lieu de +1.</p><div class="acts">${[['c','Câble',ready()],['s','Sièges',S.seats>=S.n]].map(a=>`<button data-v="${a[0]}:0"${a[2]?' disabled':''}>${a[1]} +1<small>Gratuit</small></button><button data-v="${a[0]}:1"${a[2]||!p.log?' disabled':''}>${a[1]} +2<small>Coûte 1 bûche</small></button>`).join('')}</div><div class="row">${btn('back','Retour','alt')}</div>`,
+got:(p,o)=>who(p,'Au grenier')+`<ul class="res">${o.got.map(k=>`<li><b>${IT[k].n}</b> : ${IT[k].t}</li>`).join('')}</ul><div class="row">${btn('ok','Ranger dans le sac','go')}</div>`,
+peek:(p,o)=>who(o.t,'Vu aux jumelles')+bag(o.t)+`<p>${o.t.items.length?'Objets : '+o.t.items.map(k=>IT[k].n).join(', '):'Aucun objet'}</p><div class="row">${btn('ok','Intéressant','go')}</div>`,
+target:(p,o)=>who(p,IT[o.k].n+' : sur qui ?')+people(live().filter(q=>q!=p))+`<div class="row">${btn('back','Retour','alt')}</div>`,
+vote:(p,o)=>who(p,o.title)+`<p>${o.k>1?o.k+' personnes seront désignées.':'Une personne sera désignée.'} Les votes seront révélés.${p.dbl?' Ton vote compte double.':''}</p>`+people(o.o),
+leave:p=>who(p,'Partir ce soir ?')+bag(p)+`<p>${S.seats} siège${S.seats>1?'s':''} pour ${live().length} survivants.${S.seats<live().length?' Certains resteront à quai.':' Tout le monde peut monter.'}</p><div class="row">${btn('yes','Partir maintenant','go')}${btn('no','Attendre')}</div>`,
+};
+const people=l=>`<div class="vote">${l.map(q=>`<button data-v="${q.i}">${face(q.c)}${nm(q)}</button>`).join('')}</div>`;
+async function give(p,o){
+ let f=0,l=0;
+ const h=()=>who(p,'Don secret pour la nuit')+bag(p)+`<p>Il faut <b>${pl(o.nF,'vivre')}</b> (réserve : ${S.potF}) et <b>${pl(o.nL,'bûche')}</b> (réserve : ${S.potL}). Seul le total sera révélé.</p><div class="step"><span>Vivres</span>${btn('f-','−')}<output>${f}</output>${btn('f+','+')}</div><div class="step"><span>Bûches</span>${btn('l-','−')}<output>${l}</output>${btn('l+','+')}</div><div class="row">${btn('ok','Glisser dans la caisse','go')}</div>`;
+ for(;;){const a=await put(h());if(a=='ok')return f+':'+l;
+  if(a=='f+')f=Math.min(p.food,f+1);if(a=='f-')f=Math.max(0,f-1);if(a=='l+')l=Math.min(p.log,l+1);if(a=='l-')l=Math.max(0,l-1)}
+}
+function mkUI(t){
+ const g=x=>t==tok?x:never;
+ return{
+ async say(m,p){if(t!=tok)return never;draw();
+  const hot=S.P.some(q=>q.human&&q.alive);
+  busy=false;share({msg:m,mp:p?p.i:-1,show:null});
+  $('panel').innerHTML=(p?who(p,p.human?'':'joue son tour'):'')+`<p style="font-size:20px">${esc(m)}</p>`;
+  await new Promise(r=>setTimeout(r,fast||!hot?350:1300));return g()},
+ async show(h,l,f){if(t!=tok)return never;draw();busy=true;share({show:[h,l,f],msg:null});
+  await put(`<h2>${h}</h2><ul class="res">${l.map(x=>`<li>${x}</li>`).join('')}</ul>${f?`<p><b>${f}</b></p>`:''}<div class="row">${btn('ok','Continuer','go')}</div>`);busy=false;share({show:null});return g()},
+ async ask(p,k,o={}){if(t!=tok)return never;draw();
+  if(p.uid)return g(await askNet(p,k,o));
+  busy=true;share({});
+  if(!S.net&&S.P.filter(q=>q.human).length>1&&viewer!=p.i){await put(who(p,'À toi de jouer')+`<p>Passe l’écran à <b>${nm(p)}</b>. Les autres regardent ailleurs.</p><div class="row">${btn('ok','C’est moi, afficher','go')}</div>`);if(t!=tok)return never;viewer=p.i}
+  const a=k=='give'?await give(p,o):await put(V[k](p,o));busy=false;if(t==tok&&asks.size)waitPanel();return g(a)},
+ save(){store()}}
+}
+const endHtml=()=>{const o=S.over;return `<h2>${o.ab.length?(o.ab.length==S.n?'Tout le monde est sauvé':'La cabine quitte la montagne'):'L’avalanche emporte le refuge'}</h2><p>${o.ab.length?`Départ le soir du jour ${S.day}.`:'Personne n’a pu partir. Tout le monde perd.'}</p><ul class="res">${S.P.map(p=>`<li><b>${nm(p)}</b> : ${o.win.includes(p.i)?'<b>victoire éclatante</b>':o.ab.includes(p.i)?'à bord, victoire':p.alive?'resté derrière':'éliminé'}<br><span style="color:var(--soft)">${secT(p)}</span></li>`).join('')}</ul>`};
+let saved=null;
+function store(){saved=JSON.stringify(S);try{localStorage.setItem('derniere-cabine',saved)}catch(e){}}
+function drop(){saved=null;try{localStorage.removeItem('derniere-cabine')}catch(e){}}
+async function play(resume){
+ const t=++tok;viewer=-1;busy=false;asks.clear();
+ if(!S.net&&net)closeNet();UI=mkUI(t);await run(resume);if(t!=tok)return;drop();draw();
+ const o=S.over;
+ busy=true;share({show:null,msg:null});
+ const a=await put(endHtml()+`<div class="row">${btn('re','Rejouer','go')}${btn('menu',S.net?'Retour au salon':'Changer l’équipe')}</div>`);
+ if(t!=tok)return;if(a=='re'){const code=S.net;newGame(S.P.map(p=>({c:p.c,human:p.human,uid:p.uid,nick:p.nick})));S.net=code;play()}else if(S.net)lobby();else menu();
+}
+async function menu(){
+ const t=++tok;S=null;closeNet();draw();
+ for(;;){
+  const n=conf.filter(x=>x).length,hu=conf.filter(x=>x==1).length;
+  const a=await put(`<div class="net"><p><b>Un téléphone par joueur</b><br>Chacun garde son sac et son secret sur son écran.</p><div class="row">${btn('host','Créer une partie','go')}${btn('join','Rejoindre')}</div></div>${saved?`<div class="row" style="margin:0 0 14px">${btn('res','Reprendre la partie en cours')}</div>`:''}<h2>Sur un seul téléphone</h2><p>Touche un personnage pour changer son rôle. De 3 à 6 participants, dont au moins un joueur. À plusieurs joueurs, vous vous passez l’écran.</p><div class="setup">${CH.map((h,i)=>`<button data-v="${i}" class="${['off','h',''][conf[i]]}">${face(i)}<b>${h.n}</b>${h.pow}<i>${['Absent','Joueur','Bot'][conf[i]]}</i></button>`).join('')}</div><div class="row"><button class="go" data-v="start"${n<3||!hu?' disabled':''}>Commencer à ${n}</button></div>`);
+  if(t!=tok)return;
+  if(a=='start'){newGame(shuf(conf.map((x,c)=>({c,human:x==1,x})).filter(s=>s.x)));return play()}
+  if(a=='res')return resume();
+  if(a=='host')return nameForm(false);if(a=='join')return nameForm(true);
+  conf[+a]=(conf[+a]+1)%3;
+ }
+}
+/* ---------- En ligne : l'hôte fait tourner la partie, les autres reçoivent leur vue ----------
+   Deux transports, même interface : la salle de claude.ai (presence), ou PeerJS si la page est hébergée ailleurs. */
+var net=null,guest=false,busy=false,asks=new Map(),askN=0,extra={},lob=null,nonce={};
+const online=new Set();
+const mem=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k)||'';localStorage.setItem(k,v)}catch(e){}return''};
+const uid=(()=>{const n=Math.random().toString(36).slice(2,12);try{return sessionStorage.dcu||(sessionStorage.dcu=n)}catch(e){return n}})();
+const clean=x=>typeof x=='string'?esc(x):Array.isArray(x)?x.map(clean):x&&typeof x=='object'?Object.fromEntries(Object.entries(x).map(([k,v])=>[k,clean(v)])):x;
+const bold=t=>String(t).replace(/&#60;(\/?)b&#62;/g,'<$1b>');
+const tidy=n=>String(n||'').replace(/[<>&"]/g,'').trim().slice(0,14)||'Joueur';
+const lib=u=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=u;e.onload=ok;e.onerror=()=>no(Error('lib'));document.head.append(e)});
+const inClaude=()=>!!window.claude?.use;
+function closeNet(){if(net)net.close();net=null;guest=false;online.clear();asks.clear();lob=null;nonce={};extra={}}
+
+async function roomNet(code,isHost,cb){
+ const root=await Promise.race([claude.use('room'),new Promise(r=>setTimeout(r,25000))]);
+ if(!root)throw Error('room');
+ const rm=await root.join('cabine-'+code.toLowerCase());
+ let lost=null;
+ const off=rm.onPeers(({peers})=>{
+  const o=peers.filter(p=>!p.sameTab&&p.kind=='viewer'&&p.presence);
+  if(isHost)cb.guests(o.filter(p=>typeof p.presence.u=='string').map(p=>p.presence));
+  else{const h=o.find(p=>p.presence.h===1);clearTimeout(lost);
+   if(h){cb.state({pub:h.presence.pub,priv:(h.presence.priv||{})[uid]})}else lost=setTimeout(()=>cb.lost(),4000)}
+ },()=>cb.lost());
+ return{
+  host(pub,priv){const p={h:1,pub,priv};while(new TextEncoder().encode(JSON.stringify(p)).length>3900&&pub.log&&pub.log.length)pub.log.pop();rm.presence(p).catch(()=>{})},
+  send(m){rm.presence(m).catch(()=>{})},
+  close(){off();rm.leave().catch(()=>{})}};
+}
+async function peerNet(code,isHost,cb){
+ if(!window.Peer)await lib('https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js');
+ const id='derniere-cabine-'+code.toLowerCase(),opt=window.PEER_OPTS||{};let dead=false,peer;
+ if(isHost){
+  const con=new Map();let last=null;
+  const tell=()=>cb.guests([...con.values()].filter(c=>c.m).map(c=>c.m));
+  const push=(c,x)=>{if(last&&c.open&&x.m)c.send({pub:last.pub,priv:last.priv[x.m.u]})};
+  await new Promise((ok,no)=>{let n=0;const go=()=>{peer=new Peer(id,opt);
+   peer.on('open',ok);
+   peer.on('error',e=>{if(e.type=='unavailable-id'&&n++<20&&!dead)setTimeout(go,4000);else if(e.type!='peer-unavailable')no(e)});
+   peer.on('disconnected',()=>setTimeout(()=>{if(!dead&&!peer.destroyed)try{peer.reconnect()}catch(e){}},2000));
+   peer.on('connection',c=>{const x={m:null,t:Date.now()};con.set(c,x);
+    c.on('data',m=>{x.t=Date.now();if(!m||m.ping||typeof m.u!='string')return;x.m=m;tell();push(c,x)});
+    const bye=()=>{if(con.delete(c))tell()};c.on('close',bye);c.on('error',bye)})};go()});
+  const iv=setInterval(()=>{let ch=0;con.forEach((x,c)=>{if(Date.now()-x.t>12000){con.delete(c);c.close();ch=1}});if(ch)tell()},4000);
+  return{host(pub,priv){last={pub,priv};con.forEach((x,c)=>push(c,x))},send(){},close(){dead=true;clearInterval(iv);peer.destroy()}};
+ }
+ let c=null,msg=null,tries=0;
+ const dial=()=>{if(dead)return;if(peer.disconnected)try{peer.reconnect()}catch(e){}
+  c=peer.connect(id,{reliable:true});if(!c)return again();let up=false;
+  const me=c;c.on('open',()=>{up=true;tries=0;if(msg)me.send(msg)});
+  c.on('data',cb.state);c.on('close',()=>{if(me==c)again()});
+  setTimeout(()=>{if(!up&&me==c)again()},9000)};
+ let q=0;const again=()=>{clearTimeout(q);if(dead)return;if(++tries>1)cb.lost();q=setTimeout(dial,2500)};
+ await new Promise((ok,no)=>{peer=new Peer(opt);peer.on('open',ok);peer.on('error',e=>{if(e.type=='peer-unavailable')again();else no(e)})});
+ dial();const iv=setInterval(()=>{if(c&&c.open)c.send({ping:1})},4000);
+ return{host(){},send(m){msg=m;if(c&&c.open)c.send(m)},close(){dead=true;clearInterval(iv);peer.destroy()}};
+}
+const limit=(p,ms)=>{let late=false;return Promise.race([p.then(n=>{if(late)n.close();return n}),new Promise((_,no)=>setTimeout(()=>{late=true;no(Error('délai'))},ms))])};
+const connect=(code,h,cb)=>limit((inClaude()?roomNet:peerNet)(code,h,cb),inClaude()?15000:30000);
+
+/* --- côté hôte --- */
+function share(x){
+ Object.assign(extra,x);if(!net||guest)return;
+ const pub={},priv={};
+ if(lob)pub.lob=lob.map(s=>({k:s.k,nick:s.nick||'',u:s.uid||''}));
+ else if(S){
+  for(const k of['day','n','need','cable','seats','potF','potL','wx','cur','over'])pub[k]=S[k]??null;
+  pub.net=S.net;pub.lake=S.lake.map(t=>t.o?{o:1,v:t.v}:{});pub.crk=S.lake.filter(t=>!t.o&&t.v=='x').length;
+  pub.P=S.P.map(p=>({i:p.i,c:p.c,nick:p.nick,frost:p.frost,alive:p.alive,off:!!p.uid&&!online.has(p.uid),free:canTake(p)?1:0,...(S.over?{sec:p.sec,tgt:p.tgt}:{})}));
+  pub.log=S.log.slice(0,8);pub.show=extra.show||null;pub.msg=extra.msg||null;pub.mp=extra.mp??-1;
+  pub.wait=[...asks.keys()].map(i=>S.P[i]).concat(busy&&!extra.show?S.P.filter(p=>p.human&&!p.uid):[]).map(p=>nm(p));
+  S.P.forEach(p=>{if(!p.uid)return;const a=asks.get(p.i);priv[p.uid]={i:p.i,food:p.food,log:p.log,items:p.items,sec:p.sec,tgt:p.tgt??-1,dbl:!!p.dbl,sub:!p.human,ask:a?{id:a.id,k:a.k,o:a.w}:null}});
+ }
+ net.host(pub,priv);
+}
+const canTake=p=>p.alive&&(p.uid?(!p.human||!online.has(p.uid)):!p.human);
+function askNet(p,k,o){
+ const w={...o};if(o.o)w.o=o.o.map(q=>q.i);
+ if(o.t)w.t={i:o.t.i,food:o.t.food,log:o.t.log,items:o.t.items,sec:o.t.sec,tgt:o.t.tgt??-1};
+ return new Promise(ok=>{asks.set(p.i,{id:Date.now().toString(36)+(++askN),k,o,w,ok:v=>{asks.delete(p.i);ok(v);if(asks.size)waitPanel();share({})}});waitPanel();share({})});
+}
+function waitPanel(){
+ if(busy)return;const l=[...asks.keys()].map(i=>S.P[i]);
+ put(`<h2>On attend</h2><ul class="res">${l.map(p=>`<li><b>${nm(p)}</b>, ${p.nick}${online.has(p.uid)?' réfléchit':' est déconnecté'}</li>`).join('')}</ul><p>Quelqu’un est parti ? Un bot peut prendre sa place, et il pourra revenir.</p><div class="row">${l.map(p=>btn('sub:'+p.i,'Bot pour '+p.nick,'alt')).join('')}</div>`)
+ .then(v=>{const p=S.P[+v.slice(4)],a=asks.get(p.i);p.human=false;if(a)a.ok(auto(p,a.k,a.o));else waitPanel()});
+}
+function onGuests(l){
+ const was=[...online].sort().join();online.clear();l.slice(0,12).forEach(m=>online.add(m.u));
+ let ch=was!=[...online].sort().join();
+ for(const m of l){
+  const t=Array.isArray(m.t)&&m.t[1]!==nonce[m.u]?m.t:null;if(t)nonce[m.u]=t[1];const i=t?t[0]|0:-1;
+  if(lob){
+   let j=lob.findIndex(s=>s.uid==m.u);
+   if(j<0&&online.has(m.u)){j=lob.findIndex(s=>s.k=='off');if(j<0)j=lob.findIndex(s=>s.k=='bot');if(j>=0){lob[j]={k:'uid',uid:m.u,nick:tidy(m.n)};ch=true}}
+   if(t&&j>=0&&lob[i]&&(lob[i].k=='off'||lob[i].k=='bot')){const x=lob[i];lob[i]=lob[j];lob[j]=x;ch=true}
+  }else if(S&&!S.over){
+   if(t&&S.P[i]&&canTake(S.P[i])&&!S.P.some(p=>p.uid==m.u&&p.i!=i)){const p=S.P[i];p.uid=m.u;p.nick=tidy(m.n);p.human=true;ch=true}
+   const p=S.P.find(p=>p.uid==m.u),a=p&&asks.get(p.i);
+   if(a&&Array.isArray(m.a)&&m.a[0]===a.id)a.ok(String(m.a[1]).slice(0,40));
+  }
+ }
+ if(lob){lob.forEach((s,j)=>{if(s.k=='uid'&&!online.has(s.uid)){lob[j]={k:'off'};ch=true}});if(ch)lobPanel()}
+ else if(ch&&S){S.P.forEach(p=>p.off=!!p.uid&&!online.has(p.uid));draw();if(asks.size)waitPanel()}
+ if(ch)share({});
+}
+const wake=()=>{try{navigator.wakeLock?.request('screen').catch(()=>{})}catch(e){}};
+document.addEventListener('visibilitychange',()=>{if(net&&!document.hidden)wake()});
+const trouble=e=>put(`<h2>Connexion impossible</h2><p>${inClaude()?'Il faut être connecté à Claude et avoir été invité sur cette page. Un simple lien public ne suffit pas.':/^https?:$/.test(location.protocol)&&location.origin!='null'?'Le service de mise en relation ne répond pas. Vérifie le réseau (essaie en Wi-Fi), puis réessaie.':'Le jeu est ouvert dans un aperçu ou depuis un fichier, où la connexion est bloquée. Ouvre-le à son adresse web, avec le QR code.'}</p><div class="row">${btn('ok','Retour','go')}</div>`).then(menu);
+const spin=t=>{$('panel').innerHTML=`<h2>${t}</h2><p>Quelques secondes…</p>`};
+
+async function host(code){
+ const t=++tok;spin('Ouverture de la partie');wake();
+ try{const n=await connect(code,true,{guests:onGuests,lost(){}});if(t!=tok){n.close();return false}net=n;guest=false;return true}
+ catch(e){if(t==tok)trouble(e);return false}
+}
+async function resume(){
+ const d=JSON.parse(saved);
+ if(d.net){if(!await host(d.net))return}
+ S=d;lob=null;play(true);
+}
+let code='',myNick='';
+async function newLobby(nick,fix){
+ myNick=nick;code=fix||Array.from({length:5},()=>pick([...'ABCDEFGHJKLMNPRSTUVWXYZ'])).join('');
+ if(await host(code))lobby();
+}
+function lobby(){
+ ++tok;const old=S&&S.net?S.P:null;if(old)code=S.net;S=null;asks.clear();
+ lob=CH.map((h,c)=>{const p=old&&old.find(p=>p.c==c);return p?(p.uid?{k:'uid',uid:p.uid,nick:p.nick}:p.human?{k:'host',nick:p.nick}:{k:'bot'}):old?{k:'off'}:c==0?{k:'host',nick:myNick}:{k:c<4?'bot':'off'}});
+ draw();lobPanel();share({});
+}
+const seatsHtml=(l,mine)=>`<div class="setup">${CH.map((h,i)=>{const s=l[i];return`<button data-v="${i}" class="${s.k=='off'?'off':mine(s)?'h':''}">${face(i)}<b>${h.n}</b>${h.pow}<i>${s.k=='off'?'Libre':s.k=='bot'?'Bot':s.nick}</i></button>`}).join('')}</div>`;
+async function lobPanel(){
+ const n=lob.filter(s=>s.k!='off').length,url=inClaude()?'':location.href.split('#')[0]+'#'+code;
+ const pr=put(`<h2>Salon ouvert</h2><p>${inClaude()?'Les autres ouvrent cette page sur leur téléphone, touchent Rejoindre et tapent ce code :':'Les autres scannent ce QR code, ou ouvrent la page et tapent ce code :'}</p><div class="code">${code}</div><div id="qr"></div><p>Touche une place libre pour y mettre un bot, ou l’inverse. Garde cette page ouverte, c’est elle qui fait tourner la partie.</p>${seatsHtml(lob,s=>s.k=='host')}<div class="row"><button class="go" data-v="start"${n<3?' disabled':''}>Commencer à ${n}</button>${url?btn('copy','Copier le lien','alt'):''}${btn('quit','Fermer le salon','alt')}</div>`);
+ if(url)qr(url);
+ const a=await pr;if(!lob)return;
+ if(a=='quit')return menu();
+ if(a=='copy'){try{await navigator.clipboard.writeText(url)}catch(e){}return lobPanel()}
+ if(a=='start'){
+  const s=shuf(lob.map((s,c)=>({c,human:s.k!='bot',uid:s.uid,nick:s.nick,k:s.k})).filter(s=>s.k!='off'));
+  lob=null;newGame(s);S.net=code;return play()}
+ const s=lob[+a];
+ if(s.k=='bot')lob[+a]={k:'off'};else if(s.k=='off')lob[+a]={k:'bot'};
+ lobPanel();share({});
+}
+async function qr(u){try{if(!window.qrcode)await lib('https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js');const q=qrcode(0,'M');q.addData(u);q.make();const e=$('qr');if(e)e.innerHTML=q.createSvgTag({cellSize:4,margin:12,scalable:true})}catch(e){}}
+
+/* --- côté invité --- */
+function nameForm(join,c=''){
+ ++tok;S=null;draw();
+ const p=put(`<h2>${join?'Rejoindre une partie':'Créer une partie'}</h2><label for="nick">Ton prénom</label><input id="nick" maxlength="14" autocomplete="given-name" value="${esc(mem('dc-nick'))}">${join?`<label for="code">Code de la partie</label><input id="code" maxlength="5" autocapitalize="characters" autocomplete="off" spellcheck="false" value="${esc(c||mem('dc-code'))}">`:''}<div class="row">${btn('go',join?'Rejoindre':'Ouvrir le salon','go')}${c&&join?btn('own','Je suis l’hôte'):''}${btn('back','Retour','alt')}</div>${c&&join?'<p style="margin-top:12px">Une seule personne touche « Je suis l’hôte », les autres touchent « Rejoindre ».</p>':''}`);
+ $('nick').oninput=e=>mem('dc-nick',e.target.value);
+ if(join)$('code').oninput=e=>mem('dc-code',e.target.value.toUpperCase());
+ p.then(a=>{if(a!='go'&&a!='own')return menu();const n=tidy($('nick').value);let k=join?$('code').value:'';if(!join)return newLobby(n);
+  k=String(k||'').toUpperCase().replace(/[^A-Z]/g,'');if(k.length!=5)return nameForm(true,k);if(a=='own')return newLobby(n,k);joinGame(k,n)});
+}
+async function joinGame(code,nick){
+ const t=++tok;spin('Connexion à '+code);wake();
+ let me={u:uid,n:nick},seen='',done='',last=null;
+ const send=x=>{me={...me,...x};net&&net.send(me)};
+ const quit=()=>`<div class="row">${btn('quit','Quitter','alt')}</div>`;
+ const claim=v=>send({t:[+v,Math.random().toString(36).slice(2,8)]});
+ const page=(key,h,f)=>{if(key==seen)return;seen=key;put(h).then(v=>{if(t!=tok)return;if(v=='quit')return menu();f&&f(v)})};
+ function state(d){
+  if(t!=tok||!d||!d.pub)return;try{show(clean(d.pub),d.priv?clean(d.priv):null)}catch(e){console.warn('état illisible',e)}
+ }
+ function show(g,my){
+  if(g.lob){S=null;draw();done='';
+   const go=()=>page('lob'+JSON.stringify(g.lob),`<h2>Dans le salon</h2><p>Touche un personnage libre ou un bot pour prendre sa place. L’hôte lance la partie.</p>${seatsHtml(g.lob,s=>s.u==uid)}`+quit(),v=>{claim(v);seen='';go()});
+   return go()}
+  if(!g.P)return;
+  g.P.forEach(p=>{p.items=[];p.food=p.log=0});
+  if(my)Object.assign(g.P[my.i],my,{alive:g.P[my.i].alive});
+  S=g;draw();
+  if(g.over)return page('over'+g.day,endHtml()+'<p>L’hôte peut relancer une partie.</p>'+quit());
+  if(!my||my.sub){
+   const l=g.P.filter(p=>p.free);
+   return page('take'+l.map(p=>p.i),`<h2>${my?'Un bot joue à ta place':'La partie a commencé'}</h2><p>${l.length?'Prends une place pour entrer dans la partie :':'Aucune place libre. Tu peux regarder.'}</p>${people(l)}`+quit(),v=>{claim(v);seen=''})}
+  const p=g.P[my.i],a=my.ask;
+  if(a&&a.id!=done){
+   if(seen=='ask'+a.id)return;seen='ask'+a.id;
+   const o=a.o||{};if(a.k=='vote')o.o=o.o.map(i=>g.P[i]);if(o.t)o.t={...g.P[o.t.i],...o.t};
+   if(navigator.vibrate)try{navigator.vibrate(60)}catch(e){}
+   const ans=v=>{if(t!=tok)return;done=a.id;send({a:[a.id,v]});seen='';if(last)state(last)};
+   if(a.k=='give')give(p,o).then(ans);else put(V[a.k](p,o)).then(ans);return}
+  if(g.show)return page('s'+g.show[0]+g.show[1].join(),`<h2>${g.show[0]}</h2><ul class="res">${g.show[1].map(x=>`<li>${bold(x)}</li>`).join('')}</ul>${g.show[2]?`<p><b>${g.show[2]}</b></p>`:''}<p>L’hôte fait avancer la partie.</p>`);
+  const q=g.P[g.mp];
+  page('w'+g.msg+g.wait+my.food+my.log+my.items,who(p,p.alive?CH[p.c].pow:'Hors jeu, tu regardes la suite')+bag(p)+(g.msg?`<p style="font-size:20px">${g.msg}</p>`:'')+(g.wait.length?`<p>On attend ${g.wait.join(', ')}.</p>`:''));
+ }
+ try{
+  const n=await connect(code,false,{state(d){last=d;state(d)},lost(){if(t==tok)page('lost','<h2>Hôte introuvable</h2><p>Vérifie le code, et que la page de l’hôte est bien ouverte à l’écran. La reconnexion est automatique.</p>'+quit())}});
+  if(t!=tok)return n.close();net=n;guest=true;send({});
+  setTimeout(()=>{if(t==tok&&!last)page('lost','<h2>Hôte introuvable</h2><p>Vérifie le code '+esc(code)+', et que la page de l’hôte est bien ouverte.</p>'+quit())},9000);
+ }catch(e){if(t==tok)trouble(e)}
+}
+
+$('speed').onclick=()=>{fast=!fast;$('speed').setAttribute('aria-pressed',fast);$('speed').textContent=fast?'Normal':'Rapide'};
+$('brules').onclick=()=>$('rules').showModal();$('closer').onclick=()=>$('rules').close();
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>({saved,conf,fast,live:!!(S&&!S.over&&!guest)}));
+function boot(d){d=d||{};if(d.conf)conf=d.conf;fast=!!d.fast;if(fast)$('speed').textContent='Normal';
+ saved=d.saved||null;if(!saved)try{saved=localStorage.getItem('derniere-cabine')}catch(e){}
+ try{if(saved&&!JSON.parse(saved).P)saved=null}catch(e){saved=null}
+ const h=location.hash.slice(1).toUpperCase();
+ if(d.live&&saved)resume();else if(/^[A-Z]{5}$/.test(h))nameForm(true,h);else menu()}
+hot?.ready?hot.ready(boot):boot(hot?.data);
+}
+</script></body></html>

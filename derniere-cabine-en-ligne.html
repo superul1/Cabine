@@ -465,7 +465,8 @@ async function peerNet(code,isHost,cb){
  dial();const iv=setInterval(()=>{if(c&&c.open)c.send({ping:1})},4000);
  return{host(){},send(m){msg=m;if(c&&c.open)c.send(m)},close(){dead=true;clearInterval(iv);peer.destroy()}};
 }
-const connect=(code,h,cb)=>(inClaude()?roomNet:peerNet)(code,h,cb);
+const limit=(p,ms)=>{let late=false;return Promise.race([p.then(n=>{if(late)n.close();return n}),new Promise((_,no)=>setTimeout(()=>{late=true;no(Error('délai'))},ms))])};
+const connect=(code,h,cb)=>limit((inClaude()?roomNet:peerNet)(code,h,cb),inClaude()?15000:30000);
 
 /* --- côté hôte --- */
 function share(x){
@@ -514,7 +515,7 @@ function onGuests(l){
 }
 const wake=()=>{try{navigator.wakeLock?.request('screen').catch(()=>{})}catch(e){}};
 document.addEventListener('visibilitychange',()=>{if(net&&!document.hidden)wake()});
-const trouble=e=>put(`<h2>Connexion impossible</h2><p>${inClaude()?'Il faut être connecté à Claude et avoir été invité sur cette page. Un simple lien public ne suffit pas.':'Le service de mise en relation ne répond pas. Vérifie le réseau, puis réessaie.'}</p><div class="row">${btn('ok','Retour','go')}</div>`).then(menu);
+const trouble=e=>put(`<h2>Connexion impossible</h2><p>${inClaude()?'Il faut être connecté à Claude et avoir été invité sur cette page. Un simple lien public ne suffit pas.':/^https?:$/.test(location.protocol)&&location.origin!='null'?'Le service de mise en relation ne répond pas. Vérifie le réseau (essaie en Wi-Fi), puis réessaie.':'Le jeu est ouvert dans un aperçu ou depuis un fichier, où la connexion est bloquée. Ouvre-le à son adresse web, avec le QR code.'}</p><div class="row">${btn('ok','Retour','go')}</div>`).then(menu);
 const spin=t=>{$('panel').innerHTML=`<h2>${t}</h2><p>Quelques secondes…</p>`};
 
 async function host(code){
@@ -528,8 +529,8 @@ async function resume(){
  S=d;lob=null;play(true);
 }
 let code='',myNick='';
-async function newLobby(nick){
- myNick=nick;code=Array.from({length:5},()=>pick([...'ABCDEFGHJKLMNPRSTUVWXYZ'])).join('');
+async function newLobby(nick,fix){
+ myNick=nick;code=fix||Array.from({length:5},()=>pick([...'ABCDEFGHJKLMNPRSTUVWXYZ'])).join('');
  if(await host(code))lobby();
 }
 function lobby(){
@@ -557,11 +558,11 @@ async function qr(u){try{if(!window.qrcode)await lib('https://cdn.jsdelivr.net/n
 /* --- côté invité --- */
 function nameForm(join,c=''){
  ++tok;S=null;draw();
- const p=put(`<h2>${join?'Rejoindre une partie':'Créer une partie'}</h2><label for="nick">Ton prénom</label><input id="nick" maxlength="14" autocomplete="given-name" value="${esc(mem('dc-nick'))}">${join?`<label for="code">Code de la partie</label><input id="code" maxlength="5" autocapitalize="characters" autocomplete="off" spellcheck="false" value="${esc(c||mem('dc-code'))}">`:''}<div class="row">${btn('go',join?'Rejoindre':'Ouvrir le salon','go')}${btn('back','Retour','alt')}</div>`);
+ const p=put(`<h2>${join?'Rejoindre une partie':'Créer une partie'}</h2><label for="nick">Ton prénom</label><input id="nick" maxlength="14" autocomplete="given-name" value="${esc(mem('dc-nick'))}">${join?`<label for="code">Code de la partie</label><input id="code" maxlength="5" autocapitalize="characters" autocomplete="off" spellcheck="false" value="${esc(c||mem('dc-code'))}">`:''}<div class="row">${btn('go',join?'Rejoindre':'Ouvrir le salon','go')}${c&&join?btn('own','Je suis l’hôte'):''}${btn('back','Retour','alt')}</div>${c&&join?'<p style="margin-top:12px">Une seule personne touche « Je suis l’hôte », les autres touchent « Rejoindre ».</p>':''}`);
  $('nick').oninput=e=>mem('dc-nick',e.target.value);
  if(join)$('code').oninput=e=>mem('dc-code',e.target.value.toUpperCase());
- p.then(a=>{if(a!='go')return menu();const n=tidy($('nick').value);let k=join?$('code').value:'';if(!join)return newLobby(n);
-  k=String(k||'').toUpperCase().replace(/[^A-Z]/g,'');if(k.length!=5)return nameForm(true,k);joinGame(k,n)});
+ p.then(a=>{if(a!='go'&&a!='own')return menu();const n=tidy($('nick').value);let k=join?$('code').value:'';if(!join)return newLobby(n);
+  k=String(k||'').toUpperCase().replace(/[^A-Z]/g,'');if(k.length!=5)return nameForm(true,k);if(a=='own')return newLobby(n,k);joinGame(k,n)});
 }
 async function joinGame(code,nick){
  const t=++tok;spin('Connexion à '+code);wake();
